@@ -16,6 +16,17 @@ templates/user/
     ├── fullstack-feature/     # user story, CRUD, écran admin, API + UI
     ├── test-retroaction/      # après un run de tests
     └── refactor-retroaction/  # après un diff (SOLID, anti-patterns)
+
+templates/laravel/             # Laravel 8 → 13, Filament v2 → v5, Livewire 2 → 4
+templates/symfony/             # Symfony 5.4 → 8.x, Doctrine ORM 2 → 3
+templates/phalcon/             # Phalcon 3.4 → 6 (extension C ou paquet Composer)
+├── AGENTS.md                  # section ajoutée au AGENTS.md du projet
+├── install-quality.sh         # PHPStan + extensions, runner de tests, Boost ou Mate
+└── skills/<stack>/
+    ├── SKILL.md               # détecter la version, puis ordre de travail et vérifs
+    └── references/            # différences par version, lues seulement si utiles
+
+templates/lib/install-quality-lib.sh   # helpers communs aux install-quality.sh
 ```
 
 ## Installation dans un projet
@@ -23,7 +34,11 @@ templates/user/
 ```bash
 templates/user/install-ai.sh <projet>                 # défaut : claude agents vibe
 templates/user/install-ai.sh <projet> cursor vibe     # outils au choix
+templates/user/install-ai.sh <projet> --stack laravel claude cursor
+templates/laravel/install-quality.sh <projet>         # outils qualité (composer)
 ```
+
+`--stack` ajoute la section de la stack à `AGENTS.md` (une seule fois, entre marqueurs `<!-- bootia:<stack> -->`) et installe son skill. Il peut être répété.
 
 | Outil | Fichiers posés |
 |---|---|
