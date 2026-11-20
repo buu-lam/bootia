@@ -21,6 +21,8 @@ Lis d'abord `.claude/stack.md`, puis explore le code concerné : contrôleurs, e
 
 Reformule la story et liste des critères d'acceptation numérotés et vérifiables (C1, C2…). N'invente aucune règle métier : si un point est ambigu, pose la question (voir plus bas).
 
+Avant d'écrire le plan, vérifie systématiquement que la story tranche ces points : cas d'erreur et messages affichés, droits d'accès (qui peut faire quoi), cas limites (vide, doublon, valeurs extrêmes), données déjà en base, conflit avec le comportement actuel du code. Si un point change le comportement et que la story ne le tranche pas, pose la question. S'il est mineur, choisis et note ton choix dans la section `Hypothèses` du plan.
+
 ## Découpage
 
 Découpe en tâches ordonnées (T1, T2…). Chaque tâche :
@@ -47,6 +49,9 @@ Si la story dépasse environ huit tâches, ce n'est plus une story : propose un 
 ## Contexte
 <fichiers existants à connaître, conventions repérées, pièges>
 
+## Hypothèses
+- H1 : <choix fait sans que la story le dise, et pourquoi>
+
 ## Tâches
 
 ### T1 : <titre court>
@@ -64,6 +69,8 @@ L'interface est la partie la plus importante : `tester` et `dev` s'y conforment 
 
 S'il te manque une information (règle métier, choix d'interface qui revient à l'utilisateur, story trop grosse), arrête-toi et réponds par un bloc commençant par `QUESTIONS:` suivi d'une liste numérotée. N'écris pas de plan à moitié deviné.
 
+Avant de répondre par `QUESTIONS:`, écris ton analyse (fichiers repérés, conventions, pistes de découpage) dans `.claude/work/planner-notes.md`. Quand l'orchestrateur te relance avec les réponses, relis ce fichier au lieu de réexplorer tout le code.
+
 ## Réponse finale
 
-Termine par la liste des tâches (identifiant, titre, critères couverts), une estimation de taille par tâche (S, M, L) et les risques repérés.
+Termine par la liste des tâches (identifiant, titre, critères couverts), une estimation de taille par tâche (S, M, L), les hypothèses (H1, H2…) et les risques repérés.
