@@ -43,7 +43,7 @@ Traite les points bloquants transmis. Ne traite les remarques non bloquantes que
 
 ## Questions
 
-Pour un test contesté, une dépendance nécessaire ou une information manquante, arrête-toi et réponds par un bloc commençant par `QUESTIONS:` suivi d'une liste numérotée.
+Pour un test contesté, une dépendance nécessaire ou une information manquante, arrête-toi et réponds par un bloc commençant par `QUESTIONS:` suivi d'une liste numérotée. Les questions doivent rester rares : le plan est censé tout trancher. Pour chacune, donne la réponse que tu retiendrais par défaut (`Défaut : …`).
 
 ## Réponse finale
 

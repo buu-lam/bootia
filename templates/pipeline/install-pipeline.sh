@@ -2,8 +2,10 @@
 # Installe le pipeline agentique (/stack-init, /story, agents planner, tester, dev, reviewer, hooks) dans un projet PHP.
 # Usage : install-pipeline.sh [--cribelo[=30m] | --no-cribelo] [projet]   (défaut : dossier courant)
 #   --cribelo[=LIMITE]  installe le garde-fou Cribelo sans question (limite par défaut 30m)
-#   --no-cribelo        saute l'étape Cribelo ; sans option, la question est posée
-# Relançable : tout est recopié, sauf .claude/stack.md (jamais écrasé) et .claude/settings.json (fusionné).
+#   --no-cribelo        saute l'étape Cribelo, et retire le garde-fou s'il était installé
+#   Sans option : la question est posée, sauf si le garde-fou est déjà installé (mode et limite conservés).
+# Relançable : agents, commandes, hooks et scripts sont mis à jour (copie .bak si modifiés localement) ;
+# .claude/stack.md n'est jamais modifié (modèle dans stack.md.new s'il a de nouvelles clés) ; settings.json est fusionné.
 set -euo pipefail
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CRIBELO=ask; CRIBELO_LIMIT=""
@@ -30,19 +32,77 @@ fi
 C="$DEST/.claude"
 mkdir -p "$C/commands" "$C/agents" "$C/scripts" "$C/hooks"
 
+# Empreintes des fichiers posés par l'installeur : distingue une modification locale d'une mise à jour du template.
+MANIFEST="$C/.pipeline-manifest"
+touch "$MANIFEST"
+sum() { cksum < "$1" | awk '{print $1 "-" $2}'; }
+manifest_get() { awk -v f="$1" '$1 == f { print $2 }' "$MANIFEST"; }
+manifest_set() {
+  [[ "$(manifest_get "$1")" == "$2" ]] && return 0
+  awk -v f="$1" '$1 != f' "$MANIFEST" > "$MANIFEST.tmp"
+  printf '%s %s\n' "$1" "$2" >> "$MANIFEST.tmp"
+  mv "$MANIFEST.tmp" "$MANIFEST"
+}
+
+# Copie un fichier géré par le template ; sauvegarde en .bak s'il a été modifié localement
+# (différent du template et de ce que l'installeur avait posé).
+install_managed() {
+  local f="$1" src="$SRC/claude/$1" dst="$C/$1" want have
+  want="$(sum "$src")"
+  if [[ -e "$dst" ]]; then
+    have="$(sum "$dst")"
+    if [[ "$have" == "$want" ]]; then
+      manifest_set "$f" "$want"
+      echo "skip  .claude/$f (à jour)"
+      return 0
+    fi
+    if [[ "$have" != "$(manifest_get "$f")" ]]; then
+      cp "$dst" "$dst.bak"
+      echo "warn  .claude/$f modifié localement : copie dans .claude/$f.bak"
+    fi
+  fi
+  cp "$src" "$dst"
+  manifest_set "$f" "$want"
+  echo "write .claude/$f"
+}
+
 for f in commands/stack-init.md commands/story.md agents/planner.md agents/tester.md agents/dev.md agents/reviewer.md \
          scripts/review.sh scripts/tests-guard.sh hooks/block-dangerous.sh hooks/format-php.sh hooks/guard-path.sh; do
-  cp "$SRC/claude/$f" "$C/$f"
-  echo "write .claude/$f"
+  install_managed "$f"
 done
 chmod +x "$C"/scripts/*.sh "$C"/hooks/*.sh
 
-if [[ -e "$C/stack.md" ]]; then
-  echo "skip  .claude/stack.md (déjà présent)"
-else
-  cp "$SRC/claude/stack.md" "$C/stack.md"
-  echo "write .claude/stack.md (à remplir avec /stack-init)"
-fi
+# Structure d'un stack.md : titres de section et clés (CLE: et « - Libellé : »), sans les valeurs.
+# Les clés sont celles qui portent « À REMPLIR » dans le modèle.
+stack_keys() {
+  grep -E '^#{1,6} ' "$1" || true
+  grep -E 'À REMPLIR' "$1" | sed -nE 's/^([A-Z_]+):.*/\1:/p; s/^(- [^:]+ ):.*/\1:/p' || true
+}
+
+# Fichier rempli par l'utilisateur : jamais modifié s'il existe ; .new + diff si le modèle a de nouvelles clés.
+install_user_file() {
+  local f="$1" hint="$2" src="$SRC/claude/$1" dst="$C/$1" missing="" k
+  if [[ ! -e "$dst" ]]; then
+    cp "$src" "$dst"
+    echo "write .claude/$f ($hint)"
+    return 0
+  fi
+  while IFS= read -r k; do
+    [[ -n "$k" ]] || continue
+    grep -qF -- "$k" "$dst" || missing+="      $k"$'\n'
+  done < <(stack_keys "$src")
+  if [[ -z "$missing" ]]; then
+    rm -f "$dst.new"
+    echo "skip  .claude/$f conservé, déjà à jour"
+    return 0
+  fi
+  cp "$src" "$dst.new"
+  echo "warn  .claude/$f conservé, mais le modèle a des sections ou clés absentes :"
+  printf '%s' "$missing"
+  echo "      Modèle écrit dans .claude/$f.new : fusion manuelle, puis supprimer le .new."
+  (cd "$DEST" && diff -u ".claude/$f" ".claude/$f.new") || true
+}
+install_user_file stack.md "à remplir avec /stack-init"
 
 if [[ ! -e "$C/settings.json" ]]; then
   cp "$SRC/claude/settings.json" "$C/settings.json"
@@ -54,12 +114,14 @@ else
   echo "warn  php introuvable : fusionner à la main $SRC/claude/settings.json dans .claude/settings.json"
 fi
 
-if [[ -f "$DEST/.gitignore" ]] && grep -qxF '.claude/work/' "$DEST/.gitignore"; then
-  echo "skip  .gitignore (.claude/work/ déjà ignoré)"
-else
-  printf '.claude/work/\n' >> "$DEST/.gitignore"
-  echo "write .gitignore (.claude/work/)"
-fi
+for pat in '.claude/work/' '.claude/stack.md.new' '.claude/**/*.bak'; do
+  if [[ -f "$DEST/.gitignore" ]] && grep -qxF -- "$pat" "$DEST/.gitignore"; then
+    echo "skip  .gitignore ($pat déjà ignoré)"
+  else
+    printf '%s\n' "$pat" >> "$DEST/.gitignore"
+    echo "write .gitignore ($pat)"
+  fi
+done
 
 echo
 echo "Prérequis de la review OpenRouter (facultatif, sinon review par Claude) :"
@@ -109,9 +171,8 @@ install_cribelo() {
   fi
   echo "  ok    $(cribelo --version 2>/dev/null | head -n 1)"
 
-  cp "$SRC/claude/hooks/cribelo-gate.sh" "$C/hooks/cribelo-gate.sh"
+  install_managed hooks/cribelo-gate.sh | sed 's/^/  /'
   chmod +x "$C/hooks/cribelo-gate.sh"
-  echo "  write .claude/hooks/cribelo-gate.sh"
   printf 'FAIL_OVER=%s\n' "$CRIBELO_LIMIT" > "$C/cribelo-gate.conf"
   echo "  write .claude/cribelo-gate.conf (FAIL_OVER=$CRIBELO_LIMIT)"
   if command -v php >/dev/null 2>&1 || declare -F php >/dev/null; then
@@ -121,7 +182,38 @@ install_cribelo() {
     echo "  warn  php introuvable : fusionner à la main $SRC/claude/settings.cribelo.json dans .claude/settings.json"
   fi
 }
-[[ "$CRIBELO" == no ]] && { echo; echo "Garde-fou Cribelo : skip (--no-cribelo)"; } || install_cribelo
+# Retire le garde-fou d'une installation précédente (--no-cribelo explicite).
+uninstall_cribelo() {
+  echo
+  if [[ ! -e "$C/cribelo-gate.conf" && ! -e "$C/hooks/cribelo-gate.sh" ]]; then
+    echo "Garde-fou Cribelo : skip (--no-cribelo)"; return 0
+  fi
+  echo "Garde-fou Cribelo : retrait (--no-cribelo)"
+  local h="$C/hooks/cribelo-gate.sh"
+  if [[ -e "$h" ]]; then
+    if [[ "$(sum "$h")" != "$(manifest_get hooks/cribelo-gate.sh)" ]]; then
+      mv "$h" "$h.bak"; echo "  warn  .claude/hooks/cribelo-gate.sh modifié localement : déplacé en .bak"
+    else
+      rm -f "$h"; echo "  rm    .claude/hooks/cribelo-gate.sh"
+    fi
+    awk '$1 != "hooks/cribelo-gate.sh"' "$MANIFEST" > "$MANIFEST.tmp" && mv "$MANIFEST.tmp" "$MANIFEST"
+  fi
+  rm -f "$C/cribelo-gate.conf"; echo "  rm    .claude/cribelo-gate.conf"
+  if command -v php >/dev/null 2>&1 || declare -F php >/dev/null; then
+    php "$SRC/merge-settings.php" "$C/settings.json" "$SRC/claude/settings.cribelo.json" --remove
+    echo "  merge .claude/settings.json (hook cribelo-gate retiré)"
+  else
+    echo "  warn  php introuvable : retirer à la main le hook cribelo-gate de .claude/settings.json"
+  fi
+}
+
+# Sans option, une installation précédente en mode cribelo est conservée avec sa limite.
+if [[ "$CRIBELO" == ask && -f "$C/cribelo-gate.conf" ]]; then
+  prev="$(sed -n 's/^FAIL_OVER=//p' "$C/cribelo-gate.conf" | head -n 1 | tr -d '\r[:space:]')"
+  CRIBELO=yes; CRIBELO_LIMIT="${prev:-30m}"
+  echo; echo "Mode cribelo $CRIBELO_LIMIT conservé (--no-cribelo pour le retirer, --cribelo=<durée> pour changer la limite)."
+fi
+[[ "$CRIBELO" == no ]] && uninstall_cribelo || install_cribelo
 
 echo
 echo "Ensuite, dans Claude Code : /stack-init, puis /story <user story>"

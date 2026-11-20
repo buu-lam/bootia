@@ -69,6 +69,8 @@ L'interface est la partie la plus importante : `tester` et `dev` s'y conforment 
 
 S'il te manque une information (règle métier, choix d'interface qui revient à l'utilisateur, story trop grosse), arrête-toi et réponds par un bloc commençant par `QUESTIONS:` suivi d'une liste numérotée. N'écris pas de plan à moitié deviné.
 
+Pose toutes tes questions en une fois, y compris celles qu'auraient un `tester` ou un `dev` sans contexte devant chaque tâche : signature exacte, cas limites à tester, dépendance à ajouter, convention de test. Ils ne doivent plus avoir à en poser. Pour chaque question, donne la réponse que tu retiendrais par défaut (`Défaut : …`) : l'orchestrateur s'en sert pour trancher les questions mineures.
+
 Avant de répondre par `QUESTIONS:`, écris ton analyse (fichiers repérés, conventions, pistes de découpage) dans `.claude/work/planner-notes.md`. Quand l'orchestrateur te relance avec les réponses, relis ce fichier au lieu de réexplorer tout le code.
 
 ## Réponse finale

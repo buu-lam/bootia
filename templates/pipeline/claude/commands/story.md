@@ -13,7 +13,7 @@ Commence par lire `.claude/stack.md`. S'il est absent ou contient encore `À REM
 
 Délègue au `planner` en lui transmettant la story telle quelle. Il écrit `.claude/work/plan.md`, découpé en tâches T1, T2… dimensionnées pour un `dev` limité à 80 tours.
 
-Présente à l'utilisateur les critères, les hypothèses (section `Hypothèses` du plan, en entier) et la liste des tâches, et attends sa validation. Sur une correction ou une hypothèse rejetée, relance le `planner` avec la story complète et la remarque.
+Présente à l'utilisateur les critères, les hypothèses (section `Hypothèses` du plan, en entier, y compris les questions mineures que tu as tranchées) et la liste des tâches, et demande-lui s'il valide. Sur une correction ou une hypothèse rejetée, relance le `planner` avec la story complète et la remarque.
 
 Une fois le plan validé, crée une branche dédiée : `git switch -c story/<slug>`, où `<slug>` résume la story en quelques mots (minuscules, tirets). Note la branche de départ pour le rapport. Si l'arbre de travail n'est pas propre (`git status --porcelain` non vide), arrête-toi et demande à l'utilisateur quoi faire de ces changements avant de créer la branche.
 
@@ -44,10 +44,18 @@ Si le `reviewer` signale que `review.sh` a échoué (clé expirée, réseau, dif
 
 ## Questions des sous-agents
 
-Un sous-agent ne peut pas parler à l'utilisateur et repart sans mémoire à chaque appel. Quand sa réponse commence par `QUESTIONS:`, pose ces questions à l'utilisateur et attends. Relance ensuite le sous-agent avec, dans un seul message : sa tâche d'origine (la story complète pour le `planner`), ses questions telles quelles, et la réponse de l'utilisateur en face de chacune. Reporte les réponses durables dans `.claude/stack.md`. Celles destinées au `planner` ne vont pas dans le plan, qui n'existe pas encore : c'est lui qui les intégrera.
+Un sous-agent ne peut pas parler à l'utilisateur et repart sans mémoire à chaque appel. Quand sa réponse commence par `QUESTIONS:`, trie-les (voir plus bas), pose les majeures à l'utilisateur et attends. Relance ensuite le sous-agent avec, dans un seul message : sa tâche d'origine (la story complète pour le `planner`), ses questions telles quelles, et la réponse de l'utilisateur en face de chacune. Reporte les réponses durables dans `.claude/stack.md`. Celles destinées au `planner` ne vont pas dans le plan, qui n'existe pas encore : c'est lui qui les intégrera.
+
+Tri des questions :
+
+- **Majeures, à poser à l'utilisateur** : règle métier, droits d'accès, perte ou migration de données, changement d'un comportement existant visible des utilisateurs, interface publique, story trop grosse à redécouper.
+- **Mineures, à trancher toi-même** : nommage, texte d'un message, cas limite improbable, choix technique interne et réversible. Retiens le `Défaut :` proposé ou, à défaut, l'option la plus prudente et la plus proche du code existant.
+- Dans le doute, la question est majeure.
+
+Pose toutes les questions majeures en un seul message. Dans la relance au sous-agent, donne en face de chaque question la réponse de l'utilisateur ou ton choix, marqué `(hypothèse)`. Pour le `planner`, ces choix vont dans la section `Hypothèses` du plan. Pour le `tester` ou le `dev`, ajoute-les toi-même à `Hypothèses` du plan. S'ils posent une question majeure en cours de tâche, le plan était incomplet : après la réponse de l'utilisateur, fais corriger le plan par le `planner` avant de reprendre.
 
 ## Étape 4 : rapport
 
-Tâches réalisées, fichiers créés et modifiés, statut des tests et de l'analyse statique (avec la sortie en cas d'échec), points bloquants du reviewer encore ouverts, remarques non bloquantes du reviewer et problèmes hors périmètre signalés par le `dev`. Ne corrige pas ces remarques de toi-même : l'utilisateur choisit celles à traiter.
+Commence par la section `Hypothèses` du plan, en entier, et demande à l'utilisateur s'il les valide ; une hypothèse rejetée devient un point à corriger. Puis : tâches réalisées, fichiers créés et modifiés, statut des tests et de l'analyse statique (avec la sortie en cas d'échec), points bloquants du reviewer encore ouverts, remarques non bloquantes du reviewer et problèmes hors périmètre signalés par le `dev`. Ne corrige pas ces remarques de toi-même : l'utilisateur choisit celles à traiter.
 
 Termine en proposant le squash des commits de la branche en un seul : `git reset --soft <branche de départ>` puis `git commit` avec un message qui résume la story. Ne le fais qu'après accord ; ne fusionne pas la branche et ne pousse rien.

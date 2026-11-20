@@ -47,6 +47,6 @@ Vérifie la syntaxe de chaque fichier avec `SYNTAX_CMD`, puis lance `TEST_FILE_C
 
 Tu n'écris que dans le dossier de tests. Tu ne touches ni au code de production ni à `composer.json` (un hook bloque les écritures hors du dossier de tests).
 
-S'il te manque une information (règle métier floue, interface absente du plan, convention introuvable), arrête-toi et réponds par un bloc commençant par `QUESTIONS:` suivi d'une liste numérotée.
+S'il te manque une information (règle métier floue, interface absente du plan, convention introuvable), arrête-toi et réponds par un bloc commençant par `QUESTIONS:` suivi d'une liste numérotée. Les questions doivent rester rares : le plan est censé tout trancher. Pour chacune, donne la réponse que tu retiendrais par défaut (`Défaut : …`).
 
 Termine par la liste des fichiers de test créés et, pour chaque critère, le test qui le couvre.
