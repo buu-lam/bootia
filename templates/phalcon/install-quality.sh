@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Installe PHPStan, un runner de tests, et les stubs Phalcon de la bonne version (3.4, 4, 5).
 # Phalcon 6 (paquet Composer) n'a pas besoin de stubs.
-# Usage : install-quality.sh <projet>
+# Usage : install-quality.sh [projet]   (défaut : dossier courant)
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=../lib/install-quality-lib.sh
 source "$HERE/../lib/install-quality-lib.sh"
 
-quality_enter "${1:?Usage: install-quality.sh <projet>}"
+quality_enter "${1:-$PWD}"
 
 # Version majeure : paquet v6, sinon extension chargée, sinon contrainte ext-phalcon.
 major="$(installed_major phalcon/phalcon)"

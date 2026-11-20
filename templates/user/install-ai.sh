@@ -1,21 +1,47 @@
 #!/usr/bin/env bash
 # Installe les règles et skills agnostiques dans un projet.
-# Usage : install-ai.sh <projet> [--stack laravel|symfony] [claude agents vibe cursor ...]
-#   Outils par défaut : claude agents vibe. --stack peut être répété.
+# Usage : install-ai.sh [projet] [--stack laravel|symfony|phalcon] [claude agents vibe cursor ...]
+#   Projet par défaut : le dossier courant. Outils par défaut : claude agents vibe. --stack peut être répété.
 set -euo pipefail
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TEMPLATES="$(dirname "$SRC")"
-DEST="${1:?Usage: install-ai.sh <projet> [--stack laravel|symfony] [outils...]}"; shift || true
-[[ -d "$DEST" ]] || { echo "Répertoire introuvable: $DEST" >&2; exit 1; }
+# Premier argument = projet s'il désigne un dossier ; sinon, dossier courant.
+if [[ $# -gt 0 && "$1" != --* && -d "$1" ]]; then
+  DEST="$1"; shift
+else
+  DEST="$PWD"
+fi
+DEST="$(cd "$DEST" && pwd)"
+echo "Projet : $DEST"
 
-TOOLS=(); STACKS=()
+# shellcheck source=../lib/detect.sh
+source "$TEMPLATES/lib/detect.sh"
+
+TOOLS=(); STACKS=(); YES=0; NO_STACK=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --stack) STACKS+=("${2:?--stack attend un nom}"); shift 2 ;;
+    --no-stack) NO_STACK=1; shift ;;
+    -y|--yes) YES=1; shift ;;
     *) TOOLS+=("$1"); shift ;;
   esac
 done
 [[ ${#TOOLS[@]} -eq 0 ]] && TOOLS=(claude agents vibe)
+
+# Sans --stack : détection depuis composer.json / composer.lock, puis confirmation.
+if [[ ${#STACKS[@]} -eq 0 && $NO_STACK -eq 0 ]]; then
+  detected="$(detect_stack "$DEST")"
+  if [[ -n "$detected" ]]; then
+    echo "Détecté : $(describe_stack "$DEST" "$detected")"
+    answer=o
+    if [[ $YES -eq 0 && -t 0 ]]; then
+      read -r -p "Installer la stack $detected ? [O/n] " answer
+    fi
+    [[ "$answer" =~ ^[nN] ]] || STACKS=("$detected")
+  else
+    echo "Aucune stack reconnue (Laravel, Symfony, Phalcon) : règles de base seulement. Forcer avec --stack <nom>."
+  fi
+fi
 for st in "${STACKS[@]}"; do
   [[ -f "$TEMPLATES/$st/AGENTS.md" ]] || { echo "Stack inconnue: $st" >&2; exit 1; }
 done

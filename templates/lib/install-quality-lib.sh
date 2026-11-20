@@ -50,6 +50,8 @@ phpstan_config() {
     printf '%s\n' phpstan.neon
   elif [[ -f phpstan.neon.dist ]]; then
     printf '%s\n' phpstan.neon.dist
+  elif [[ -f phpstan.dist.neon ]]; then
+    printf '%s\n' phpstan.dist.neon
   fi
 }
 

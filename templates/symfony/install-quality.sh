@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Installe PHPStan (+ extensions symfony, doctrine, phpunit) et Symfony AI Mate si la version le permet.
-# Usage : install-quality.sh <projet>
+# Usage : install-quality.sh [projet]   (défaut : dossier courant)
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=../lib/install-quality-lib.sh
 source "$HERE/../lib/install-quality-lib.sh"
 
-quality_enter "${1:?Usage: install-quality.sh <projet>}"
+quality_enter "${1:-$PWD}"
 
 major="$(installed_major symfony/framework-bundle)"
 log "Symfony ${major:-?}"
