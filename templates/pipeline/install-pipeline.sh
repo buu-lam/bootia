@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installe le pipeline agentique (/stack-init, /story, agents planner, tester, dev, reviewer, hooks) dans un projet PHP.
+# Installe le pipeline agentique (/stack-init, /backlog, /story, /plan-lots, agents planner, tester, dev, reviewer, backlog, hooks) dans un projet PHP.
 # Usage : install-pipeline.sh [--cribelo[=30m] | --no-cribelo] [projet]   (défaut : dossier courant)
 #   --cribelo[=LIMITE]  installe le garde-fou Cribelo sans question (limite par défaut 30m)
 #   --no-cribelo        saute l'étape Cribelo, et retire le garde-fou s'il était installé
@@ -66,8 +66,9 @@ install_managed() {
   echo "write .claude/$f"
 }
 
-for f in commands/stack-init.md commands/story.md agents/planner.md agents/tester.md agents/dev.md agents/reviewer.md \
-         scripts/review.sh scripts/tests-guard.sh hooks/block-dangerous.sh hooks/format-php.sh hooks/guard-path.sh; do
+for f in commands/stack-init.md commands/story.md commands/backlog.md commands/plan-lots.md \
+         agents/planner.md agents/tester.md agents/dev.md agents/reviewer.md agents/backlog.md \
+         scripts/review.sh scripts/tests-guard.sh scripts/run-lots.sh hooks/block-dangerous.sh hooks/format-php.sh hooks/guard-path.sh; do
   install_managed "$f"
 done
 chmod +x "$C"/scripts/*.sh "$C"/hooks/*.sh
@@ -216,4 +217,4 @@ fi
 [[ "$CRIBELO" == no ]] && uninstall_cribelo || install_cribelo
 
 echo
-echo "Ensuite, dans Claude Code : /stack-init, puis /story <user story>"
+echo "Ensuite, dans Claude Code : /stack-init, puis /backlog (facultatif) et /story <user story | ID> ou /plan-lots"

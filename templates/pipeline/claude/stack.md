@@ -14,6 +14,8 @@ SYNTAX_CMD: À REMPLIR
 QUALITY_CMD: À REMPLIR
 MUTATION_CMD: À REMPLIR
 TEST_DIR: À REMPLIR
+STORIES_SOURCE: À REMPLIR
+STORIES_ID: À REMPLIR
 
 - `REVIEW_MODE` : `openrouter` ou `claude`.
 - `TEST_CMD` : toute la suite. `TEST_FILE_CMD` : un seul fichier, le chemin est ajouté à la fin.
@@ -23,6 +25,8 @@ TEST_DIR: À REMPLIR
 - `QUALITY_CMD` : contrôles du hook pre-commit lancés à la demande, en général `vendor/bin/grumphp run`. Exclure avec `--tasks=` ce que `TEST_CMD`, `STATIC_CMD` ou `MUTATION_CMD` font déjà. Vide sans GrumPHP.
 - `MUTATION_CMD` : Infection limité aux fichiers modifiés depuis le dernier commit, par exemple `vendor/bin/infection --git-diff-filter=AM --git-diff-base=HEAD --threads=max --show-mutations --no-progress`. Vide sans Infection.
 - `TEST_DIR` : dossier des tests, relatif à la racine.
+- `STORIES_SOURCE` : sources des user stories pour `/backlog`, séparées par des virgules : fichier (plusieurs stories), dossier ou motif (une story par fichier), ou `mcp:<outil>:<référence>`. Vide si les stories sont seulement données à `/story`.
+- `STORIES_ID` : expression régulière d'un identifiant de story, par exemple `US-[0-9]+`. Défaut `[A-Z]+-[0-9]+`.
 - Projet sous Docker, DDEV ou Sail : mettre le préfixe dans chaque commande.
 
 ## Environnement
