@@ -5,7 +5,7 @@
 #   --no-cribelo        saute l'étape Cribelo, et retire le garde-fou s'il était installé
 #   Sans option : la question est posée, sauf si le garde-fou est déjà installé (mode et limite conservés).
 # Relançable : agents, commandes, hooks et scripts sont mis à jour (copie .bak si modifiés localement) ;
-# .claude/stack.md n'est jamais modifié (modèle dans stack.md.new s'il a de nouvelles clés) ; settings.json est fusionné.
+# .claude/stack.md et .claude/knowledge.md ne sont jamais modifiés (modèle dans .new s'il a de nouvelles clés ou sections) ; settings.json est fusionné.
 set -euo pipefail
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CRIBELO=ask; CRIBELO_LIMIT=""
@@ -67,8 +67,8 @@ install_managed() {
 }
 
 for f in commands/stack-init.md commands/story.md commands/backlog.md commands/plan-lots.md \
-         agents/planner.md agents/tester.md agents/dev.md agents/reviewer.md agents/backlog.md \
-         scripts/review.sh scripts/tests-guard.sh scripts/run-lots.sh hooks/block-dangerous.sh hooks/format-php.sh hooks/guard-path.sh; do
+         agents/planner.md agents/tester.md agents/dev.md agents/reviewer.md agents/backlog.md agents/knowledge.md \
+         scripts/review.sh scripts/tests-guard.sh scripts/run-lots.sh scripts/knowledge.sh hooks/block-dangerous.sh hooks/format-php.sh hooks/guard-path.sh; do
   install_managed "$f"
 done
 chmod +x "$C"/scripts/*.sh "$C"/hooks/*.sh
@@ -104,6 +104,7 @@ install_user_file() {
   (cd "$DEST" && diff -u ".claude/$f" ".claude/$f.new") || true
 }
 install_user_file stack.md "à remplir avec /stack-init"
+install_user_file knowledge.md "complété en fin de story par l'agent knowledge, à committer"
 
 if [[ ! -e "$C/settings.json" ]]; then
   cp "$SRC/claude/settings.json" "$C/settings.json"

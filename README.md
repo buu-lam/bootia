@@ -26,6 +26,7 @@ templates/phalcon/             # Phalcon 3.4 → 6 (extension C ou paquet Compos
     ├── SKILL.md               # détecter la version, puis ordre de travail et vérifs
     └── references/            # différences par version, lues seulement si utiles
 
+templates/quality/install-quality.sh   # détecte stack + outils qualité, propose ce qui manque
 templates/lib/install-quality-lib.sh   # helpers communs aux install-quality.sh
 
 templates/pipeline/            # pipeline TDD pour Claude Code (projet PHP)
@@ -33,9 +34,10 @@ templates/pipeline/            # pipeline TDD pour Claude Code (projet PHP)
 ├── merge-settings.php         # fusionne hooks et permissions.deny dans settings.json
 └── claude/
     ├── stack.md               # source de vérité : commandes, conventions, REVIEW_MODE
+    ├── knowledge.md           # mémoire entre stories, complétée par l'agent knowledge
     ├── commands/              # /stack-init (remplit stack.md), /story (orchestrateur)
     ├── agents/                # tester, dev, reviewer (modèle, effort et maxTurns dans l'en-tête)
-    ├── scripts/               # review.sh (OpenRouter), tests-guard.sh (tests figés)
+    ├── scripts/               # review.sh (OpenRouter), tests-guard.sh (tests figés), knowledge.sh (sections par agent)
     ├── hooks/                 # blocage des commandes destructrices, formatage PHP, garde des chemins écrits,
     │                          # garde-fou Cribelo (cribelo-gate.sh, optionnel)
     ├── settings.json          # fragment fusionné dans celui du projet
@@ -48,8 +50,11 @@ templates/pipeline/            # pipeline TDD pour Claude Code (projet PHP)
 templates/user/install-ai.sh <projet>                 # défaut : claude agents vibe
 templates/user/install-ai.sh <projet> cursor vibe     # outils au choix
 templates/user/install-ai.sh <projet> --stack laravel claude cursor
-templates/laravel/install-quality.sh <projet>         # outils qualité (composer)
+templates/laravel/install-quality.sh <projet>         # socle qualité d'une stack (composer)
+templates/quality/install-quality.sh <projet>         # inventaire + installation guidée des outils qualité
 ```
+
+`templates/quality/install-quality.sh` détecte le framework et les outils déjà là, puis propose, outil par outil, ce qui manque : socle de la stack (script ci-dessus), runner de tests (PHPUnit, Pest, Codeception), PHP-CS-Fixer, PHPMD, Rector, Infection, GrumPHP (config générée avec les outils présents, hook pre-commit) et le binaire Cribelo. `--check` affiche l'inventaire sans rien installer, `--yes` prend les choix par défaut. Les configs existantes ne sont jamais écrasées.
 
 Le chemin du projet est optionnel : sans lui, les scripts travaillent sur le dossier courant (`cd mon-projet && <bootia>/templates/user/install-ai.sh --stack laravel`). Un chemin relatif part du dossier courant.
 

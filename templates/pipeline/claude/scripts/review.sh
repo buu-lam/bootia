@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Review du diff courant par un modèle d'un autre éditeur, via OpenRouter.
-# Usage : review.sh          envoie le diff, stack.md et plan.md, affiche la review
+# Usage : review.sh          envoie le diff, stack.md, plan.md et les sections du reviewer de knowledge.md, affiche la review
 #         review.sh --diff   affiche seulement le diff (fichiers non suivis inclus)
 #         review.sh --task T2  limite les critères attendus à la tâche T2 du plan
 # Variables : OPENROUTER_API_KEY (obligatoire), REVIEW_MODEL, REVIEW_MAX_BYTES.
@@ -72,7 +72,8 @@ Bloquant (déclenche un refus) :
 - les requêtes N+1 ;
 - les critères d'acceptation de la tâche courante non couverts par le code ou par un test (sans tâche courante indiquée : ceux de tout le plan) ;
 - les tests qui ne vérifient rien : assertions absentes ou triviales, mutants survivants du rapport de mutation sur le code de la tâche ;
-- tout changement non justifié par le plan (hors périmètre).
+- tout changement non justifié par le plan (hors périmètre) ;
+- toute violation d'une règle ou d'une décision métier des connaissances du projet.
 
 Non bloquant (signalé, ne change pas le verdict) :
 - le code mort ;
@@ -90,11 +91,16 @@ EOF
 TASK_TEXT="Aucune tâche courante indiquée : relis au regard de tout le plan."
 [[ -n "$TASK" ]] && TASK_TEXT="Tâche courante : $TASK. Les tâches précédentes sont faites, approuvées et commitées (absentes du diff). Les critères des tâches suivantes ne sont pas encore attendus : ne les signale pas comme manquants."
 
+# Seulement les sections du reviewer, jamais le fichier entier ; repli si knowledge.sh est absent (ancien projet).
+KNOWLEDGE_SH="${CLAUDE_PROJECT_DIR:-$(pwd)}/.claude/scripts/knowledge.sh"
+KNOWLEDGE_TEXT="(aucune)"
+[[ -f "$KNOWLEDGE_SH" ]] && KNOWLEDGE_TEXT="$(bash "$KNOWLEDGE_SH" "Règles issues des reviews" "Patterns à réutiliser" "Décisions métier" "Pièges:test" 2>/dev/null || echo "(aucune)")"
+
 MUTATION=".claude/work/mutation.txt"
 MUTATION_TEXT="(pas de test de mutation)"
 [[ -f "$MUTATION" ]] && MUTATION_TEXT="$(cat "$MUTATION")"
 
-USER_MSG="$(printf '# Tâche\n\n%s\n\n# Stack\n\n%s\n\n# Plan\n\n%s\n\n# Rapport de mutation (Infection, fichiers modifiés)\n\n%s\n\n# Diff\n\n%s\n' "$TASK_TEXT" "$(cat "$STACK")" "$PLAN_TEXT" "$MUTATION_TEXT" "$DIFF")"
+USER_MSG="$(printf '# Tâche\n\n%s\n\n# Stack\n\n%s\n\n# Connaissances du projet\n\n%s\n\n# Plan\n\n%s\n\n# Rapport de mutation (Infection, fichiers modifiés)\n\n%s\n\n# Diff\n\n%s\n' "$TASK_TEXT" "$(cat "$STACK")" "$KNOWLEDGE_TEXT" "$PLAN_TEXT" "$MUTATION_TEXT" "$DIFF")"
 
 PAYLOAD="$(jq -n --arg model "$MODEL" --arg system "$SYSTEM" --arg user "$USER_MSG" \
   '{model: $model, temperature: 0.2, messages: [{role: "system", content: $system}, {role: "user", content: $user}]}')"

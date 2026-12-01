@@ -80,6 +80,11 @@ ensure_unit_runner() {
     log "skip  runner unitaire (déjà présent)"
     return 0
   fi
+  # Posé par templates/quality/install-quality.sh quand l'utilisateur a choisi « aucun » runner.
+  if [[ "${QUALITY_NO_RUNNER:-}" == 1 ]]; then
+    log "skip  runner unitaire (aucun choisi)"
+    return 0
+  fi
   require_dev phpunit/phpunit
 }
 

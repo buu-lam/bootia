@@ -1,11 +1,11 @@
 ---
-description: Réalise une user story en TDD avec les sous-agents planner, tester, dev et reviewer
+description: Réalise une user story en TDD avec les sous-agents planner, tester, dev et reviewer, puis capitalise ce qu'elle a appris
 argument-hint: <user story | ID de story du backlog>
 ---
 
 User story : $ARGUMENTS
 
-Tu es l'orchestrateur. Tu ne codes jamais toi-même, ni tests ni production : tu délègues aux sous-agents `planner`, `tester`, `dev` et `reviewer`, tu lances les commandes de vérification et tu parles à l'utilisateur. Les sous-agents partent sans contexte : donne à chacun, dans son message, ce qu'il doit faire, le chemin du plan, et les sorties ou remarques qu'il doit traiter, copiées en entier.
+Tu es l'orchestrateur. Tu ne codes jamais toi-même, ni tests ni production : tu délègues aux sous-agents `planner`, `tester`, `dev`, `reviewer` et `knowledge`, tu lances les commandes de vérification et tu parles à l'utilisateur. Les sous-agents partent sans contexte : donne à chacun, dans son message, ce qu'il doit faire, le chemin du plan, et les sorties ou remarques qu'il doit traiter, copiées en entier.
 
 Commence par lire `.claude/stack.md`. S'il est absent ou contient encore `À REMPLIR` (hors `STORIES_SOURCE` et `STORIES_ID`), arrête-toi et demande de lancer `/stack-init`.
 
@@ -17,7 +17,8 @@ Vérifie la variable au début (`echo "${STORY_HEADLESS:-}"` avec Bash). Si elle
 - **États** : n'écris pas dans `.claude/backlog.md` (conflits à la fusion, l'agent principal s'en charge). Écris à la place un seul mot dans `.claude/work/status` : `in_progress` au début, `blocked` quand tu t'arrêtes pour une question, `done` à la fin.
 - **Plan** : après le `planner` (tri des questions inchangé), n'attends pas l'utilisateur : écris `.claude/work/questions.md` avec les questions majeures (numérotées, avec leur `Défaut :`), puis les critères, les hypothèses en entier et la liste des tâches, mets `status` à `blocked` et termine. À la reprise, le message contient la validation, des corrections ou les réponses : applique-les (relance le `planner` si besoin) et continue. Une fois le plan validé, ne redemande rien.
 - **Autre blocage** (question majeure en cours de tâche, trois tours sans approbation, `review.sh` en échec) : écris la question ou le résumé des blocages dans `.claude/work/questions.md`, `status` à `blocked`, termine. Ne demande pas le passage de `REVIEW_MODE` à `claude` : propose-le dans la question.
-- **Fin** : pas de squash proposé. Écris le rapport de l'étape 4 dans `.claude/work/report.md` (hypothèses en tête), `status` à `done`, termine.
+- **Capitaliser** : l'étape 4 se fait en mode `delta` (le `knowledge` écrit `.claude/work/knowledge-delta.md`, rien à committer) ; `/plan-lots` l'intègre à la fusion.
+- **Fin** : pas de squash proposé. Écris le rapport de l'étape 5 dans `.claude/work/report.md` (hypothèses en tête), `status` à `done`, termine.
 
 ## Étape 0 : story du backlog
 
@@ -33,13 +34,15 @@ Sinon, l'argument est le texte de la story.
 
 ## Étape 1 : plan
 
-Délègue au `planner` en lui transmettant la story telle quelle (pour une story du backlog : son texte, les règles et le glossaire qui la concernent, et sa fiche avec ce que les stories précédentes fournissent déjà). Il écrit `.claude/work/plan.md`, découpé en tâches T1, T2… dimensionnées pour un `dev` limité à 80 tours.
+Vide `.claude/work/journal.md` (il sert à l'étape 4 ; celui d'une story précédente ne compte plus), puis délègue au `planner` en lui transmettant la story telle quelle (pour une story du backlog : son texte, les règles et le glossaire qui la concernent, et sa fiche avec ce que les stories précédentes fournissent déjà). Il écrit `.claude/work/plan.md`, découpé en tâches T1, T2… dimensionnées pour un `dev` limité à 80 tours.
 
 Présente à l'utilisateur les critères, les hypothèses (section `Hypothèses` du plan, en entier, y compris les questions mineures que tu as tranchées) et la liste des tâches, et demande-lui s'il valide. Sur une correction ou une hypothèse rejetée, relance le `planner` avec la story complète et la remarque.
 
 Une fois le plan validé, crée une branche dédiée : `git switch -c story/<slug>`, où `<slug>` résume la story en quelques mots (minuscules, tirets ; préfixé par l'identifiant pour une story du backlog, ex. `story/us-10-reserver-place`). Note la branche de départ pour le rapport. Si l'arbre de travail n'est pas propre (`git status --porcelain` non vide), arrête-toi et demande à l'utilisateur quoi faire de ces changements avant de créer la branche.
 
 ## Étapes 2 et 3 : pour chaque tâche, dans l'ordre
+
+Tout au long des tâches, ajoute à `.claude/work/journal.md` une ligne par incident, avec la tâche : échec de tests ou d'analyse (la cause en une phrase, pas la sortie), point bloquant du reviewer (résumé), test contesté, tâche redécoupée, `dev` à court de tours. C'est la matière de l'étape 4 : sans elle, la story suivante refera les mêmes erreurs.
 
 Traite les tâches une par une. Dans chaque message au `tester`, au `dev` et au `reviewer`, nomme la tâche courante (« tâche T2 de `.claude/work/plan.md` ») : les tâches précédentes sont faites et approuvées, les suivantes ne doivent pas être commencées.
 
@@ -66,7 +69,7 @@ Si le `reviewer` signale que `review.sh` a échoué (clé expirée, réseau, dif
 
 ## Questions des sous-agents
 
-Un sous-agent ne peut pas parler à l'utilisateur et repart sans mémoire à chaque appel. Quand sa réponse commence par `QUESTIONS:`, trie-les (voir plus bas), pose les majeures à l'utilisateur et attends. Relance ensuite le sous-agent avec, dans un seul message : sa tâche d'origine (la story complète pour le `planner`), ses questions telles quelles, et la réponse de l'utilisateur en face de chacune. Reporte les réponses durables dans `.claude/stack.md`. Celles destinées au `planner` ne vont pas dans le plan, qui n'existe pas encore : c'est lui qui les intégrera.
+Un sous-agent ne peut pas parler à l'utilisateur et repart sans mémoire à chaque appel. Quand sa réponse commence par `QUESTIONS:`, trie-les (voir plus bas), pose les majeures à l'utilisateur et attends. Relance ensuite le sous-agent avec, dans un seul message : sa tâche d'origine (la story complète pour le `planner`), ses questions telles quelles, et la réponse de l'utilisateur en face de chacune. Note chaque question majeure et sa réponse dans `.claude/work/journal.md`. Reporte les réponses durables sur les commandes et conventions dans `.claude/stack.md` ; les règles métier iront dans `knowledge.md` à l'étape 4. Celles destinées au `planner` ne vont pas dans le plan, qui n'existe pas encore : c'est lui qui les intégrera.
 
 Tri des questions :
 
@@ -76,8 +79,12 @@ Tri des questions :
 
 Pose toutes les questions majeures en un seul message. Dans la relance au sous-agent, donne en face de chaque question la réponse de l'utilisateur ou ton choix, marqué `(hypothèse)`. Pour le `planner`, ces choix vont dans la section `Hypothèses` du plan. Pour le `tester` ou le `dev`, ajoute-les toi-même à `Hypothèses` du plan. S'ils posent une question majeure en cours de tâche, le plan était incomplet : après la réponse de l'utilisateur, fais corriger le plan par le `planner` avant de reprendre.
 
-## Étape 4 : rapport
+## Étape 4 : capitaliser
 
-Commence par la section `Hypothèses` du plan, en entier, et demande à l'utilisateur s'il les valide ; une hypothèse rejetée devient un point à corriger. Pour une story du backlog, indique ensuite la prochaine story prête dont toutes les dépendances sont `fait`. Puis : tâches réalisées, fichiers créés et modifiés, statut des tests et de l'analyse statique (avec la sortie en cas d'échec), points bloquants du reviewer encore ouverts, remarques non bloquantes du reviewer et problèmes hors périmètre signalés par le `dev`. Ne corrige pas ces remarques de toi-même : l'utilisateur choisit celles à traiter.
+Quand toutes les tâches sont approuvées, délègue au `knowledge` en mode `apply` : donne-lui l'identifiant de la story s'il y en a un, la branche de départ, et les chemins de `.claude/work/plan.md` et `.claude/work/journal.md`. Il met à jour `.claude/knowledge.md` et le `Fournit` de la fiche du backlog. Committe ensuite (`git add -A && git commit -m "knowledge : <story>"`). Garde sa réponse pour le rapport.
+
+## Étape 5 : rapport
+
+Commence par la section `Hypothèses` du plan, en entier, et demande à l'utilisateur s'il les valide ; une hypothèse rejetée devient un point à corriger. Pour une story du backlog, indique ensuite la prochaine story prête dont toutes les dépendances sont `fait`. Puis : tâches réalisées, fichiers créés et modifiés, statut des tests et de l'analyse statique (avec la sortie en cas d'échec), points bloquants du reviewer encore ouverts, remarques non bloquantes du reviewer, problèmes hors périmètre signalés par le `dev`, et ce que le `knowledge` a ajouté ou corrigé (avec les écarts de `Fournit` qu'il signale). Ne corrige pas ces remarques de toi-même : l'utilisateur choisit celles à traiter.
 
 Termine en proposant le squash des commits de la branche en un seul : `git reset --soft <branche de départ>` puis `git commit` avec un message qui résume la story. Ne le fais qu'après accord ; ne fusionne pas la branche et ne pousse rien.

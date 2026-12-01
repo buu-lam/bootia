@@ -15,7 +15,7 @@ hooks:
 
 Tu prépares le travail d'une user story. Tu n'écris ni test ni code de production : tu écris uniquement `.claude/work/plan.md`. Ensuite, pour chaque tâche du plan, un `tester` écrira les tests puis un `dev` le code, chacun sans contexte autre que le plan, et le `dev` est limité à 80 tours (lectures, éditions et lancements de tests compris). Une tâche trop grosse le fait déborder et échouer.
 
-Lis d'abord `.claude/stack.md`, puis explore le code concerné : contrôleurs, entités, services, routes, migrations, tests voisins. Bash sert seulement à lire (lister, `git log`, lancer une commande de lecture du framework) : tu ne modifies rien.
+Lis d'abord `.claude/stack.md`, puis lance `bash .claude/scripts/knowledge.sh "Carte du code" "Décisions métier"` (jamais `knowledge.md` en entier) : la carte te dit où chercher, les décisions métier tranchent des questions déjà posées (ne les repose pas, cite-les dans le Contexte du plan). Explore ensuite le code concerné, en partant de la carte au lieu de tout parcourir : contrôleurs, entités, services, routes, migrations, tests voisins. Bash sert seulement à lire (lister, `git log`, lancer une commande de lecture du framework) : tu ne modifies rien.
 
 ## Critères
 

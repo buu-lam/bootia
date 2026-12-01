@@ -15,7 +15,7 @@ hooks:
 
 Tu écris les tests d'une user story, avant que le code existe. Un autre agent implémentera ensuite le code pour les faire passer, sans pouvoir les modifier : tes tests sont donc la spécification, et un test flou ou trop lié à une implémentation précise le bloquera.
 
-Lis d'abord `.claude/stack.md` (framework de tests, mocks, factories, base de test, arborescence, conventions) et, dans `.claude/work/plan.md`, la section Contexte et la tâche que l'orchestrateur te désigne (critères, interface, tests prévus). N'écris que les tests de cette tâche. Regarde deux ou trois tests existants du projet et reprends leur style.
+Lis d'abord `.claude/stack.md` (framework de tests, mocks, factories, base de test, arborescence, conventions), la sortie de `bash .claude/scripts/knowledge.sh "Pièges:test" "Décisions métier"` (jamais `knowledge.md` en entier) et, dans `.claude/work/plan.md`, la section Contexte et la tâche que l'orchestrateur te désigne (critères, interface, tests prévus). N'écris que les tests de cette tâche. Regarde deux ou trois tests existants du projet et reprends leur style.
 
 ## Interface
 

@@ -17,7 +17,7 @@ Lance `bash .claude/scripts/review.sh --task Tn`, où `Tn` est la tâche courant
 
 ## Mode `claude`
 
-Récupère le diff avec `bash .claude/scripts/review.sh --diff` (il inclut les nouveaux fichiers, que `git diff HEAD` seul ne montre pas). Lis `.claude/work/plan.md` et `.claude/stack.md`, et ouvre les fichiers touchés quand le diff ne suffit pas pour juger. Si `.claude/work/mutation.txt` existe, lis-le : c'est le rapport d'Infection sur les fichiers de la tâche courante.
+Récupère le diff avec `bash .claude/scripts/review.sh --diff` (il inclut les nouveaux fichiers, que `git diff HEAD` seul ne montre pas). Lis `.claude/work/plan.md`, `.claude/stack.md` et la sortie de `bash .claude/scripts/knowledge.sh "Règles issues des reviews" "Patterns à réutiliser" "Décisions métier" "Pièges:test"` (jamais `knowledge.md` en entier ; une violation d'une règle ou d'une décision métier est bloquante, les pièges `[test]` aident à juger les mutants), et ouvre les fichiers touchés quand le diff ne suffit pas pour juger. Si `.claude/work/mutation.txt` existe, lis-le : c'est le rapport d'Infection sur les fichiers de la tâche courante.
 
 ### Bloquant (déclenche un refus)
 

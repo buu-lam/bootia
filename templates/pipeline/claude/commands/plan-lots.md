@@ -38,4 +38,6 @@ Quand le lot est terminé, présente les rapports (`<worktree>/.claude/work/repo
 2. lance `TEST_CMD`, puis `STATIC_CMD` s'il est défini ; en cas d'échec, arrête-toi et montre la sortie ;
 3. passe la story à `fait` dans `.claude/backlog.md` et committe ce changement.
 
+Une fois toutes les branches du lot fusionnées, capitalise : délègue au sous-agent `knowledge` en mode `merge`, avec les chemins complets des `<worktree>/.claude/work/knowledge-delta.md` existants (un par story). Il met à jour `.claude/knowledge.md` et les `Fournit` du backlog ; committe (`knowledge : lot <n>`) et présente sa réponse. Le lot suivant partira de ces connaissances : fais-le avant de retirer les worktrees, qui contiennent les deltas.
+
 Ne pousse rien. Retire ensuite les worktrees fusionnés (`git worktree remove <chemin>`), puis annonce le lot suivant : refais l'étape 1 sur ce qui reste, avec les dépendances désormais `fait`, et demande validation avant de le lancer.

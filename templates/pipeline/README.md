@@ -52,6 +52,9 @@ Les questions sont triées comme pour `/story` (voir plus bas). L'orchestrateur 
             └── points bloquants ◄─────┘   (3 tours au plus)
               │
               ▼
+        knowledge (capitalise dans knowledge.md) ─► commit
+              │
+              ▼
         rapport ─► [toi : validation des hypothèses, squash proposé]
 ```
 
@@ -66,7 +69,15 @@ Les questions sont triées comme pour `/story` (voir plus bas). L'orchestrateur 
    - le `dev` implémente sans pouvoir toucher aux tests ; l'orchestrateur lance tests, analyse statique, contrôles qualité et, si configuré, Infection ;
    - le `reviewer` relit le diff : points bloquants (bug, faille, N+1, critère non couvert, test qui ne vérifie rien, hors périmètre) renvoyés au `dev`, trois tours au plus ; remarques non bloquantes (code mort, lisibilité, refactoring) gardées pour le rapport ; le style est laissé au formateur ;
    - tâche approuvée : un commit `Tn : <titre>`.
-5. **Rapport.** En tête, les hypothèses à valider après coup ; puis tâches faites, fichiers, état des tests et de l'analyse, points ouverts et remarques non bloquantes. Le squash de la branche est proposé, jamais fait sans accord.
+5. **Capitalisation.** L'orchestrateur tient pendant la story un journal des incidents (`.claude/work/journal.md` : échecs de tests, refus du reviewer, tâches redécoupées, questions et réponses). À la fin, l'agent `knowledge` en tire ce qui fera gagner du temps aux stories suivantes et l'écrit dans `.claude/knowledge.md` (carte du code, patterns, pièges, règles issues des reviews, décisions métier), en fusionnant plutôt qu'en empilant. Il remplace aussi le `Fournit` de la fiche du backlog par ce que le code livre réellement. Une entrée par ligne (`- date · story · constat → règle`), 30 au plus par section, jamais de code ; dans *Pièges*, préfixe `[dev]` ou `[test]`. Chaque agent ne lit que ses sections, extraites par `.claude/scripts/knowledge.sh` (un titre introuvable est signalé) :
+
+   | Agent | Sections |
+   |---|---|
+   | `planner` | Carte du code, Décisions métier |
+   | `dev` | Carte du code, Patterns à réutiliser, Pièges `[dev]` |
+   | `tester` | Pièges `[test]`, Décisions métier |
+   | `reviewer` (et `review.sh`) | Règles issues des reviews, Patterns à réutiliser, Décisions métier, Pièges `[test]` |
+6. **Rapport.** En tête, les hypothèses à valider après coup ; puis tâches faites, fichiers, état des tests et de l'analyse, points ouverts et remarques non bloquantes. Le squash de la branche est proposé, jamais fait sans accord.
 
 ## Agents
 
@@ -77,6 +88,7 @@ Les questions sont triées comme pour `/story` (voir plus bas). L'orchestrateur 
 | `dev` | code de production de la tâche courante | tout sauf `TEST_DIR`, `composer.*`, `.claude/` | sonnet, effort medium, 80 tours |
 | `reviewer` | relecture du diff, bloquant ou non | rien | opus, effort high, 40 tours |
 | `backlog` | dépendances, ordre et état de toutes les stories | `.claude/backlog.md`, `.claude/work/` | opus, effort high, 40 tours |
+| `knowledge` | capitalise en fin de story ce qui servira aux suivantes | `.claude/knowledge.md`, `Fournit` du backlog, `.claude/work/` | sonnet, effort medium, 30 tours |
 
 Ces réglages sont dans l'en-tête de chaque agent ; `effort`, `maxTurns` et `hooks` demandent une version récente de Claude Code.
 
@@ -97,6 +109,7 @@ L'orchestrateur (la commande `/story`) ne code jamais : il délègue, lance les 
 |---|---|
 | `.claude/agents/`, `commands/`, `hooks/`, `scripts/` | mis à jour ; copie `.bak` s'ils ont été modifiés localement |
 | `.claude/stack.md` | jamais modifié ; `stack.md.new` et diff si le modèle a de nouvelles clés |
+| `.claude/knowledge.md` | jamais modifié (complété par l'agent `knowledge`) ; à committer |
 | `.claude/settings.json` | fusionné (hooks et `permissions.deny`, avec `php`) |
 | `.claude/cribelo-gate.conf` | conservé avec sa limite sans option ; changé par `--cribelo=<durée>`, retiré par `--no-cribelo` |
 | `.claude/.pipeline-manifest` | empreintes des fichiers posés, pour repérer les modifications locales |
@@ -112,6 +125,6 @@ Deux façons de travailler, au choix à l'usage : `/story <ID>` story par story,
 1. `/plan-lots [IDs]` lit `.claude/backlog.md`, retient les stories `à faire` prêtes, construit les dépendances (`Dépend de`, une dépendance `fait` ne bloque pas) et compare les `Zones touchées` pour repérer les conflits de fichiers. Il propose des lots (lot 1 : parallélisable tout de suite, lot 2 : attend le lot 1…), en séquentiel au moindre doute, explique ses choix et **attend ta validation**.
 2. `.claude/scripts/run-lots.sh start <ID>...` crée pour chaque story un worktree (`../<projet>-wt/<id en minuscules>`, ex. `us-10`) et une branche `story/<id>`, puis lance `claude -p "/story <ID>"` en arrière-plan avec `STORY_HEADLESS=1` et un `--session-id` connu. Journaux : `.claude/work/lots/`. `run-lots.sh status` montre l'état, `run-lots.sh resume <ID> "<réponses>"` reprend la session (en remettant `STORY_HEADLESS=1`).
 3. En mode `STORY_HEADLESS=1`, `/story` n'attend personne : il écrit ses questions dans `.claude/work/questions.md` du worktree, passe `.claude/work/status` à `blocked` et termine. Chaque session s'arrête une première fois sur la validation de son plan ; l'orchestrateur te présente tous les plans et questions d'un coup, puis relance. Sans la variable, `/story` se comporte comme avant.
-4. En fin de lot, l'orchestrateur te montre les rapports, fusionne les branches une par une, lance les tests après chaque fusion, met `.claude/backlog.md` à jour (états écrits seulement sur la branche principale, pour éviter les conflits) puis propose le lot suivant.
+4. En fin de lot, l'orchestrateur te montre les rapports, fusionne les branches une par une, lance les tests après chaque fusion, met `.claude/backlog.md` à jour (états écrits seulement sur la branche principale, pour éviter les conflits). Chaque session a écrit ses apprentissages dans `.claude/work/knowledge-delta.md` de son worktree au lieu de toucher `knowledge.md` ; l'agent `knowledge` les fusionne en une fois (mode `merge`), puis l'orchestrateur propose le lot suivant, qui part de ces connaissances.
 
 Les outils nécessaires sont autorisés d'avance par `run-lots.sh` (`--allowedTools` : édition, git, commandes de `stack.md`) ; `git push` et le reste restent bloqués par les hooks et `permissions.deny`. Pour reprendre une session à la main, ouvre le worktree (`cd <worktree> && claude --resume <session-id>`).
