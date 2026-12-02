@@ -1,0 +1,820 @@
+<?php
+/**
+ * Annotations taint analysis Psalm pour Phalcon 3.4 / 4 / 5 / 6.
+ *
+ * Usage : psalm --taint-analysis, avec ce fichier dans <stubs> (voir README.md).
+ *
+ * Fichier unique, volontairement "superset" : les classes qui n'existent pas
+ * dans la version installee (ex. Phalcon\Escaper en v5, Phalcon\Html\Escaper en v4)
+ * sont simplement ignorees. Les noms de parametres sont communs a toutes les
+ * versions (les @psalm-taint-sink les referencent).
+ *
+ * Les methodes sont declarees SANS types : Psalm fusionne avec la classe deja
+ * connue (ide-stubs ou vendor/phalcon/phalcon) et conserve ses signatures.
+ * Seules les annotations sont ajoutees.
+ *
+ * Annotation psalm-flow : sur les methodes annotees en escape (Escaper, escapeString) et sur
+ * Filter::sanitize, la teinte traverse l appel (Psalm ne lit pas le corps des methodes
+ * de vendor/ide-stubs). Les escapes ne retirent que les kinds listes : escapeHtml()
+ * laisse par exemple la teinte "sql".
+ *
+ * Non gere : la valeur retournee par getQuery('id', 'int') reste teintee (Psalm ne sait
+ * pas conditionner une teinte sur un argument) ; utiliser un cast (int) ou le bind.
+ */
+
+namespace Phalcon\Http {
+
+    class Request
+    {
+        /**
+         * @psalm-taint-source input
+         */
+        public function get($name = null, $filters = null, $defaultValue = null, $notAllowEmpty = false, $noRecursive = false) {}
+
+        /**
+         * @psalm-taint-source input
+         */
+        public function getPost($name = null, $filters = null, $defaultValue = null, $notAllowEmpty = false, $noRecursive = false) {}
+
+        /**
+         * @psalm-taint-source input
+         */
+        public function getQuery($name = null, $filters = null, $defaultValue = null, $notAllowEmpty = false, $noRecursive = false) {}
+
+        /**
+         * @psalm-taint-source input
+         */
+        public function getPut($name = null, $filters = null, $defaultValue = null, $notAllowEmpty = false, $noRecursive = false) {}
+
+        /**
+         * @psalm-taint-source input
+         */
+        public function getPatch($name = null, $filters = null, $defaultValue = null, $notAllowEmpty = false, $noRecursive = false) {}
+
+        /** @psalm-taint-source input */
+        public function getFilteredPost($name = null, $defaultValue = null, $notAllowEmpty = false, $noRecursive = false) {}
+
+        /** @psalm-taint-source input */
+        public function getFilteredQuery($name = null, $defaultValue = null, $notAllowEmpty = false, $noRecursive = false) {}
+
+        /** @psalm-taint-source input */
+        public function getFilteredPut($name = null, $defaultValue = null, $notAllowEmpty = false, $noRecursive = false) {}
+
+        /** @psalm-taint-source input */
+        public function getFilteredPatch($name = null, $defaultValue = null, $notAllowEmpty = false, $noRecursive = false) {}
+
+        /** @psalm-taint-source input */
+        public function getRawBody() {}
+
+        /** @psalm-taint-source input */
+        public function getJsonRawBody($associative = false) {}
+
+        /** @psalm-taint-source input */
+        public function getHeader($header) {}
+
+        /** @psalm-taint-source input */
+        public function getHeaders() {}
+
+        /** @psalm-taint-source input */
+        public function getServer($name) {}
+
+        /** @psalm-taint-source input */
+        public function getURI($onlyPath = false) {}
+
+        /** @psalm-taint-source input */
+        public function getHTTPReferer() {}
+
+        /** @psalm-taint-source input */
+        public function getUserAgent() {}
+
+        /** @psalm-taint-source input */
+        public function getHttpHost() {}
+
+        /** @psalm-taint-source input */
+        public function getServerName() {}
+
+        /** @psalm-taint-source input */
+        public function getClientAddress($trustForwardedHeader = false) {}
+
+        /** @psalm-taint-source input */
+        public function getBasicAuth() {}
+
+        /** @psalm-taint-source input */
+        public function getDigestAuth() {}
+    }
+
+    interface RequestInterface
+    {
+        /**
+         * @psalm-taint-source input
+         */
+        public function get($name = null, $filters = null, $defaultValue = null, $notAllowEmpty = false, $noRecursive = false);
+
+        /**
+         * @psalm-taint-source input
+         */
+        public function getPost($name = null, $filters = null, $defaultValue = null, $notAllowEmpty = false, $noRecursive = false);
+
+        /**
+         * @psalm-taint-source input
+         */
+        public function getQuery($name = null, $filters = null, $defaultValue = null, $notAllowEmpty = false, $noRecursive = false);
+
+        /** @psalm-taint-source input */
+        public function getRawBody();
+
+        /** @psalm-taint-source input */
+        public function getHeader($header);
+
+        /** @psalm-taint-source input */
+        public function getServer($name);
+
+        /** @psalm-taint-source input */
+        public function getHttpHost();
+
+        /** @psalm-taint-source input */
+        public function getServerName();
+
+        /** @psalm-taint-source input */
+        public function getClientAddress($trustForwardedHeader = false);
+
+        /** @psalm-taint-source input */
+        public function getUserAgent();
+
+        /** @psalm-taint-source input */
+        public function getHTTPReferer();
+
+        /** @psalm-taint-source input */
+        public function getBasicAuth();
+
+        /** @psalm-taint-source input */
+        public function getDigestAuth();
+    }
+
+    class Response
+    {
+        /** @psalm-taint-sink html $content */
+        public function setContent($content) {}
+
+        /** @psalm-taint-sink html $content */
+        public function appendContent($content) {}
+
+        /**
+         * Open redirect / header injection (kind "header" de Psalm).
+         * @psalm-taint-sink header $location
+         */
+        public function redirect($location = null, $externalRedirect = false, $statusCode = 302) {}
+
+        /** @psalm-taint-sink header $value */
+        public function setHeader($name, $value) {}
+
+        /** @psalm-taint-sink header $header */
+        public function setRawHeader($header) {}
+
+        /** @psalm-taint-sink file $filePath */
+        public function setFileToSend($filePath, $attachmentName = null, $attachment = true) {}
+    }
+
+    interface ResponseInterface
+    {
+        /** @psalm-taint-sink html $content */
+        public function setContent($content);
+
+        /** @psalm-taint-sink html $content */
+        public function appendContent($content);
+
+        /** @psalm-taint-sink header $location */
+        public function redirect($location = null, $externalRedirect = false, $statusCode = 302);
+
+        /** @psalm-taint-sink header $value */
+        public function setHeader($name, $value);
+
+        /** @psalm-taint-sink header $header */
+        public function setRawHeader($header);
+    }
+
+    class Cookie
+    {
+        /**
+         * @psalm-taint-source input
+         */
+        public function getValue($filters = null, $defaultValue = null) {}
+
+        /** @psalm-taint-source input */
+        public function __toString() {}
+    }
+
+    /** Phalcon 3.x : interface dans Phalcon\Http */
+    interface CookieInterface
+    {
+        /**
+         * @psalm-taint-source input
+         */
+        public function getValue($filters = null, $defaultValue = null);
+    }
+}
+
+namespace Phalcon\Http\Cookie {
+
+    /** Phalcon 4+ */
+    interface CookieInterface
+    {
+        /**
+         * @psalm-taint-source input
+         */
+        public function getValue($filters = null, $defaultValue = null);
+    }
+}
+
+namespace Phalcon\Http\Request {
+
+    /** Fichiers uploades : nom, type MIME et extension viennent du client. */
+    class File
+    {
+        /** @psalm-taint-source input */
+        public function getName() {}
+
+        /** @psalm-taint-source input */
+        public function getType() {}
+
+        /** @psalm-taint-source input */
+        public function getExtension() {}
+
+        /** @psalm-taint-sink file $destination */
+        public function moveTo($destination) {}
+    }
+
+    interface FileInterface
+    {
+        /** @psalm-taint-source input */
+        public function getName();
+
+        /** @psalm-taint-source input */
+        public function getType();
+
+        /** @psalm-taint-sink file $destination */
+        public function moveTo($destination);
+    }
+}
+
+/*
+ * Parametres de route : controles par l'utilisateur.
+ * Phalcon 3 : Phalcon\Dispatcher / Phalcon\DispatcherInterface.
+ * Phalcon 4+ : Phalcon\Dispatcher\AbstractDispatcher / Phalcon\Dispatcher\DispatcherInterface.
+ */
+namespace Phalcon {
+
+    abstract class Dispatcher
+    {
+        /**
+         * @psalm-taint-source input
+         */
+        public function getParam($param, $filters = null, $defaultValue = null) {}
+
+        /** @psalm-taint-source input */
+        public function getParams() {}
+    }
+
+    interface DispatcherInterface
+    {
+        /**
+         * @psalm-taint-source input
+         */
+        public function getParam($param, $filters = null, $defaultValue = null);
+
+        /** @psalm-taint-source input */
+        public function getParams();
+    }
+
+    /** Phalcon 3 et 4 : Phalcon\Filter (le parametre s'appelle $filters en v3, $sanitizers en v4). */
+    class Filter
+    {
+        /**
+         * Les filtres numeriques renvoient un type scalaire non teinte.
+         * Les autres ('string', 'striptags', 'email', 'trim'...) laissent la teinte :
+         * ils ne protegent ni du SQL ni du HTML de facon fiable.
+         *
+         * @psalm-flow ($value) -> return
+         */
+        public function sanitize($value, $sanitizers, $noRecursive = false) {}
+    }
+
+    /** Phalcon 3 et 4 : Phalcon\Escaper. */
+    class Escaper
+    {
+        /**
+         * @psalm-taint-escape html
+         * @psalm-taint-escape has_quotes
+         * @psalm-flow ($text) -> return
+         */
+        public function escapeHtml($text = null) {}
+
+        /**
+         * @psalm-taint-escape html
+         * @psalm-taint-escape has_quotes
+         * @psalm-flow ($attribute) -> return
+         */
+        public function escapeHtmlAttr($attribute = null) {}
+
+        /**
+         * @psalm-taint-escape html
+         * @psalm-taint-escape has_quotes
+         * @psalm-flow ($css) -> return
+         */
+        public function escapeCss($css) {}
+
+        /**
+         * @psalm-taint-escape html
+         * @psalm-taint-escape has_quotes
+         * @psalm-flow ($js) -> return
+         */
+        public function escapeJs($js) {}
+
+        /**
+         * @psalm-taint-escape html
+         * @psalm-taint-escape has_quotes
+         * @psalm-flow ($url) -> return
+         */
+        public function escapeUrl($url) {}
+    }
+}
+
+namespace Phalcon\Dispatcher {
+
+    /** Phalcon 4+ */
+    abstract class AbstractDispatcher
+    {
+        /** @psalm-taint-source input */
+        public function getParameters() {}
+
+        /**
+         * @psalm-taint-source input
+         */
+        public function getParameter($param, $filters = null, $defaultValue = null) {}
+
+        /**
+         * @psalm-taint-source input
+         */
+        public function getParam($param, $filters = null, $defaultValue = null) {}
+
+        /** @psalm-taint-source input */
+        public function getParams() {}
+    }
+
+    interface DispatcherInterface
+    {
+        /**
+         * @psalm-taint-source input
+         */
+        public function getParam($param, $filters = null, $defaultValue = null);
+
+        /** @psalm-taint-source input */
+        public function getParams();
+    }
+}
+
+namespace Phalcon\Mvc {
+
+    class Router
+    {
+        /** @psalm-taint-source input */
+        public function getParams() {}
+    }
+
+    interface RouterInterface
+    {
+        /** @psalm-taint-source input */
+        public function getParams();
+    }
+
+    class View
+    {
+        /** @psalm-taint-sink html $content */
+        public function setContent($content) {}
+    }
+}
+
+namespace Phalcon\Filter {
+
+    /** Phalcon 5 / 6 */
+    class Filter
+    {
+        /**
+         * @psalm-flow ($value) -> return
+         */
+        public function sanitize($value, $sanitizers, $noRecursive = false) {}
+    }
+
+    interface FilterInterface
+    {
+        /**
+         * @psalm-flow ($value) -> return
+         */
+        public function sanitize($value, $sanitizers);
+    }
+}
+
+namespace Phalcon\Html {
+
+    /** Phalcon 5 / 6 */
+    class Escaper
+    {
+        /**
+         * @psalm-taint-escape html
+         * @psalm-taint-escape has_quotes
+         * @psalm-flow ($input) -> return
+         */
+        public function escapeHtml($input = null) {}
+
+        /**
+         * @psalm-taint-escape html
+         * @psalm-taint-escape has_quotes
+         * @psalm-flow ($input) -> return
+         */
+        public function escapeHtmlAttr($input = null) {}
+
+        /**
+         * @psalm-taint-escape html
+         * @psalm-taint-escape has_quotes
+         * @psalm-flow ($input) -> return
+         */
+        public function escapeCss($input) {}
+
+        /**
+         * @psalm-taint-escape html
+         * @psalm-taint-escape has_quotes
+         * @psalm-flow ($input) -> return
+         */
+        public function escapeJs($input) {}
+
+        /**
+         * @psalm-taint-escape html
+         * @psalm-taint-escape has_quotes
+         * @psalm-flow ($input) -> return
+         */
+        public function escapeUrl($input) {}
+
+        /**
+         * @psalm-taint-escape html
+         * @psalm-taint-escape has_quotes
+         * @psalm-flow ($input) -> return
+         */
+        public function html($input = null) {}
+
+        /**
+         * @psalm-taint-escape html
+         * @psalm-taint-escape has_quotes
+         * @psalm-flow ($input) -> return
+         */
+        public function css($input) {}
+
+        /**
+         * @psalm-taint-escape html
+         * @psalm-taint-escape has_quotes
+         * @psalm-flow ($input) -> return
+         */
+        public function js($input) {}
+
+        /**
+         * @psalm-taint-escape html
+         * @psalm-taint-escape has_quotes
+         * @psalm-flow ($input) -> return
+         */
+        public function url($input) {}
+
+        /**
+         * @psalm-taint-escape html
+         * @psalm-taint-escape has_quotes
+         * @psalm-flow ($input) -> return
+         */
+        public function attributes($input = null) {}
+    }
+}
+
+/*
+ * SQL. Phalcon 3 : Phalcon\Db\Adapter(+\Pdo) / Phalcon\Db\AdapterInterface.
+ * Phalcon 4+ : Phalcon\Db\Adapter\AbstractAdapter(+\Pdo\AbstractPdo) / Phalcon\Db\Adapter\AdapterInterface.
+ */
+namespace Phalcon\Db {
+
+    /** Phalcon 3 */
+    interface AdapterInterface
+    {
+        /** @psalm-taint-sink sql $sqlStatement */
+        public function query($sqlStatement, $bindParams = null, $bindTypes = null);
+
+        /** @psalm-taint-sink sql $sqlStatement */
+        public function execute($sqlStatement, $bindParams = null, $bindTypes = null);
+
+        /** @psalm-taint-sink sql $sqlQuery */
+        public function fetchOne($sqlQuery, $fetchMode = 2, $bindParams = null, $bindTypes = null);
+
+        /** @psalm-taint-sink sql $sqlQuery */
+        public function fetchAll($sqlQuery, $fetchMode = 2, $bindParams = null, $bindTypes = null);
+
+        /**
+         * @psalm-taint-escape sql
+         * @psalm-flow ($str) -> return
+         */
+        public function escapeString($str);
+
+        /**
+         * @psalm-taint-escape sql
+         * @psalm-flow ($identifier) -> return
+         */
+        public function escapeIdentifier($identifier);
+    }
+}
+
+namespace Phalcon\Db\Adapter {
+
+    /** Phalcon 3 */
+    abstract class Pdo
+    {
+        /** @psalm-taint-sink sql $sqlStatement */
+        public function query($sqlStatement, $bindParams = null, $bindTypes = null) {}
+
+        /** @psalm-taint-sink sql $sqlStatement */
+        public function execute($sqlStatement, $bindParams = null, $bindTypes = null) {}
+    }
+
+    /** Phalcon 3 */
+    abstract class Adapter
+    {
+        /** @psalm-taint-sink sql $sqlQuery */
+        public function fetchOne($sqlQuery, $fetchMode = 2, $bindParams = null, $bindTypes = null) {}
+
+        /** @psalm-taint-sink sql $sqlQuery */
+        public function fetchAll($sqlQuery, $fetchMode = 2, $bindParams = null, $bindTypes = null) {}
+
+        /** @psalm-taint-sink sql $sqlQuery */
+        public function fetchColumn($sqlQuery, $placeholders = null, $column = 0) {}
+
+        /** @psalm-taint-sink sql $whereCondition */
+        public function delete($table, $whereCondition = null, $placeholders = null, $dataTypes = null) {}
+
+        /** @psalm-taint-sink sql $whereCondition */
+        public function update($table, $fields, $values, $whereCondition = null, $dataTypes = null) {}
+
+        /**
+         * @psalm-taint-escape sql
+         * @psalm-flow ($str) -> return
+         */
+        public function escapeString($str) {}
+
+        /**
+         * @psalm-taint-escape sql
+         * @psalm-flow ($identifier) -> return
+         */
+        public function escapeIdentifier($identifier) {}
+    }
+
+    /** Phalcon 4+ */
+    interface AdapterInterface
+    {
+        /** @psalm-taint-sink sql $sqlStatement */
+        public function query($sqlStatement, $bindParams = null, $bindTypes = null);
+
+        /** @psalm-taint-sink sql $sqlStatement */
+        public function execute($sqlStatement, $bindParams = null, $bindTypes = null);
+
+        /** @psalm-taint-sink sql $sqlQuery */
+        public function fetchOne($sqlQuery, $fetchMode = 2, $bindParams = null, $bindTypes = null);
+
+        /** @psalm-taint-sink sql $sqlQuery */
+        public function fetchAll($sqlQuery, $fetchMode = 2, $bindParams = null, $bindTypes = null);
+
+        /** @psalm-taint-sink sql $sqlQuery */
+        public function fetchColumn($sqlQuery, $placeholders = null, $column = 0);
+
+        /**
+         * @psalm-taint-escape sql
+         * @psalm-flow ($str) -> return
+         */
+        public function escapeString($str);
+
+        /**
+         * @psalm-taint-escape sql
+         * @psalm-flow ($identifier) -> return
+         */
+        public function escapeIdentifier($identifier);
+    }
+
+    /** Phalcon 4+ */
+    abstract class AbstractAdapter
+    {
+        /** @psalm-taint-sink sql $sqlQuery */
+        public function fetchOne($sqlQuery, $fetchMode = 2, $bindParams = null, $bindTypes = null) {}
+
+        /** @psalm-taint-sink sql $sqlQuery */
+        public function fetchAll($sqlQuery, $fetchMode = 2, $bindParams = null, $bindTypes = null) {}
+
+        /** @psalm-taint-sink sql $sqlQuery */
+        public function fetchColumn($sqlQuery, $placeholders = null, $column = 0) {}
+
+        /** @psalm-taint-sink sql $whereCondition */
+        public function delete($table, $whereCondition = null, $placeholders = null, $dataTypes = null) {}
+
+        /** @psalm-taint-sink sql $whereCondition */
+        public function update($table, $fields, $values, $whereCondition = null, $dataTypes = null) {}
+
+        /**
+         * @psalm-taint-escape sql
+         * @psalm-flow ($str) -> return
+         */
+        public function escapeString($str) {}
+
+        /**
+         * @psalm-taint-escape sql
+         * @psalm-flow ($identifier) -> return
+         */
+        public function escapeIdentifier($identifier) {}
+    }
+}
+
+namespace Phalcon\Db\Adapter\Pdo {
+
+    /** Phalcon 4+ */
+    abstract class AbstractPdo
+    {
+        /** @psalm-taint-sink sql $sqlStatement */
+        public function query($sqlStatement, $bindParams = null, $bindTypes = null) {}
+
+        /** @psalm-taint-sink sql $sqlStatement */
+        public function execute($sqlStatement, $bindParams = null, $bindTypes = null) {}
+    }
+}
+
+/*
+ * PHQL / ORM. Les chaines de conditions sont du PHQL : les valeurs doivent passer
+ * par le bind (:param:), jamais par concatenation.
+ */
+namespace Phalcon\Mvc\Model {
+
+    class Manager
+    {
+        /** @psalm-taint-sink sql $phql */
+        public function createQuery($phql) {}
+
+        /** @psalm-taint-sink sql $phql */
+        public function executeQuery($phql, $placeholders = null, $types = null) {}
+    }
+
+    interface ManagerInterface
+    {
+        /** @psalm-taint-sink sql $phql */
+        public function createQuery($phql);
+
+        /** @psalm-taint-sink sql $phql */
+        public function executeQuery($phql, $placeholders = null, $types = null);
+    }
+
+    class Query
+    {
+        /** @psalm-taint-sink sql $phql */
+        public function __construct($phql = null, $container = null, $options = null) {}
+    }
+
+    class Criteria
+    {
+        /** @psalm-taint-sink sql $conditions */
+        public function where($conditions, $bindParams = null, $bindTypes = null) {}
+
+        /** @psalm-taint-sink sql $conditions */
+        public function andWhere($conditions, $bindParams = null, $bindTypes = null) {}
+
+        /** @psalm-taint-sink sql $conditions */
+        public function orWhere($conditions, $bindParams = null, $bindTypes = null) {}
+
+        /** @psalm-taint-sink sql $conditions */
+        public function conditions($conditions) {}
+
+        /** @psalm-taint-sink sql $columns */
+        public function columns($columns) {}
+
+        /** @psalm-taint-sink sql $orderColumns */
+        public function orderBy($orderColumns) {}
+
+        /** @psalm-taint-sink sql $group */
+        public function groupBy($group) {}
+
+        /** @psalm-taint-sink sql $having */
+        public function having($having) {}
+    }
+}
+
+namespace Phalcon\Mvc\Model\Query {
+
+    class Builder
+    {
+        /** @psalm-taint-sink sql $conditions */
+        public function where($conditions, $bindParams = null, $bindTypes = null) {}
+
+        /** @psalm-taint-sink sql $conditions */
+        public function andWhere($conditions, $bindParams = null, $bindTypes = null) {}
+
+        /** @psalm-taint-sink sql $conditions */
+        public function orWhere($conditions, $bindParams = null, $bindTypes = null) {}
+
+        /** @psalm-taint-sink sql $conditions */
+        public function having($conditions, $bindParams = null, $bindTypes = null) {}
+
+        /** @psalm-taint-sink sql $columns */
+        public function columns($columns) {}
+
+        /** @psalm-taint-sink sql $orderBy */
+        public function orderBy($orderBy) {}
+
+        /** @psalm-taint-sink sql $group */
+        public function groupBy($group) {}
+    }
+
+    interface BuilderInterface
+    {
+        /** @psalm-taint-sink sql $conditions */
+        public function where($conditions, $bindParams = null, $bindTypes = null);
+
+        /** @psalm-taint-sink sql $conditions */
+        public function andWhere($conditions, $bindParams = null, $bindTypes = null);
+
+        /** @psalm-taint-sink sql $conditions */
+        public function orWhere($conditions, $bindParams = null, $bindTypes = null);
+
+        /** @psalm-taint-sink sql $conditions */
+        public function having($conditions, $bindParams = null, $bindTypes = null);
+
+        /** @psalm-taint-sink sql $columns */
+        public function columns($columns);
+
+        /** @psalm-taint-sink sql $orderBy */
+        public function orderBy($orderBy);
+
+        /** @psalm-taint-sink sql $group */
+        public function groupBy($group);
+    }
+}
+
+/*
+ * Phalcon 5.10+ / 6 : les interfaces publiques etendent des contrats
+ * Phalcon\Contracts\* ; les methodes sont declarees sur le contrat.
+ */
+namespace Phalcon\Contracts\Dispatcher {
+
+    interface Dispatcher
+    {
+        /**
+         * @psalm-taint-source input
+         */
+        public function getParam($param, $filters = null);
+
+        /**
+         * @psalm-taint-source input
+         */
+        public function getParameter($param, $filters = null);
+
+        /** @psalm-taint-source input */
+        public function getParams();
+
+        /** @psalm-taint-source input */
+        public function getParameters();
+    }
+}
+
+namespace Phalcon\Contracts\Db\Adapter {
+
+    interface Adapter
+    {
+        /** @psalm-taint-sink sql $sqlStatement */
+        public function query($sqlStatement, $bindParams = null, $bindTypes = null);
+
+        /** @psalm-taint-sink sql $sqlStatement */
+        public function execute($sqlStatement, $bindParams = null, $bindTypes = null);
+
+        /** @psalm-taint-sink sql $sqlQuery */
+        public function fetchOne($sqlQuery, $fetchMode = 2, $bindParams = null, $bindTypes = null);
+
+        /** @psalm-taint-sink sql $sqlQuery */
+        public function fetchAll($sqlQuery, $fetchMode = 2, $bindParams = null, $bindTypes = null);
+
+        /** @psalm-taint-sink sql $sqlQuery */
+        public function fetchColumn($sqlQuery, $placeholders = null, $column = 0);
+
+        /** @psalm-taint-sink sql $whereCondition */
+        public function delete($table, $whereCondition = null, $placeholders = null, $dataTypes = null);
+
+        /** @psalm-taint-sink sql $whereCondition */
+        public function update($table, $fields, $values, $whereCondition = null, $dataTypes = null);
+
+        /**
+         * @psalm-taint-escape sql
+         * @psalm-flow ($str) -> return
+         */
+        public function escapeString($str);
+
+        /**
+         * @psalm-taint-escape sql
+         * @psalm-flow ($identifier) -> return
+         */
+        public function escapeIdentifier($identifier);
+    }
+}

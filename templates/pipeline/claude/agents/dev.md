@@ -27,13 +27,13 @@ Lis d'abord `.claude/stack.md` (version de PHP, framework, conventions, commande
 ## Interdits
 
 - Faire passer un test sans implémenter la règle : valeur en dur, cas particulier pour les données de test, détection de l'environnement de test.
-- Faire taire l'analyse statique : annotations d'ignore, ajout à la baseline, assouplissement de la configuration.
+- Faire taire l'analyse statique ou l'analyse de sécurité : annotations d'ignore (`@phpstan-ignore`, `@psalm-suppress`, `@psalm-taint-escape` ou `@psalm-taint-unescape` posés pour esquiver un signalement au lieu d'échapper ou de valider vraiment la donnée), ajout à la baseline, assouplissement de la configuration.
 - Modifier quoi que ce soit sous `TEST_DIR`, `composer.json`, `composer.lock` ou `.claude/`. Un hook bloque ces écritures, et l'orchestrateur vérifie par empreinte après chaque tour.
 - Ajouter une dépendance Composer de ta propre initiative.
 
 ## Vérification
 
-Avant de rendre la main, lance `TEST_CMD`, puis `STATIC_CMD` si elle est définie, et corrige ce qui échoue.
+Avant de rendre la main, lance `TEST_CMD`, puis `STATIC_CMD` et `SECURITY_CMD` si elles sont définies, et corrige ce qui échoue.
 
 Si un test te semble faux ou contradictoire avec le plan, signale-le au lieu de le contourner.
 
@@ -47,4 +47,4 @@ Pour un test contesté, une dépendance nécessaire ou une information manquante
 
 ## Réponse finale
 
-Termine par la liste des fichiers modifiés, le résultat des tests et de l'analyse statique, pour chaque remarque du reviewer ce que tu as fait, et les éventuels problèmes repérés hors périmètre.
+Termine par la liste des fichiers modifiés, le résultat des tests, de l'analyse statique et de l'analyse de sécurité, pour chaque remarque du reviewer ce que tu as fait, et les éventuels problèmes repérés hors périmètre.

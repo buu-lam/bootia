@@ -9,6 +9,7 @@ REVIEW_MODE: À REMPLIR
 TEST_CMD: À REMPLIR
 TEST_FILE_CMD: À REMPLIR
 STATIC_CMD: À REMPLIR
+SECURITY_CMD: À REMPLIR
 FORMAT_CMD: À REMPLIR
 SYNTAX_CMD: À REMPLIR
 QUALITY_CMD: À REMPLIR
@@ -20,6 +21,7 @@ STORIES_ID: À REMPLIR
 - `REVIEW_MODE` : `openrouter` ou `claude`.
 - `TEST_CMD` : toute la suite. `TEST_FILE_CMD` : un seul fichier, le chemin est ajouté à la fin.
 - `STATIC_CMD` : analyse statique (PHPStan, Psalm).
+- `SECURITY_CMD` : analyse de sécurité par taint, en général `vendor/bin/psalm --taint-analysis --no-progress` (`vendor/bin/psalm.phar` avec `psalm/phar`). Vide sans Psalm configuré. Psalm 7 y ajoute l'analyse de types.
 - `FORMAT_CMD` : formateur, le chemin du fichier (relatif à la racine) est ajouté à la fin.
 - `SYNTAX_CMD` : en général `php -l`, le chemin du fichier est ajouté à la fin.
 - `QUALITY_CMD` : contrôles du hook pre-commit lancés à la demande, en général `vendor/bin/grumphp run`. Exclure avec `--tasks=` ce que `TEST_CMD`, `STATIC_CMD` ou `MUTATION_CMD` font déjà. Vide sans GrumPHP.

@@ -1,0 +1,38 @@
+<?php
+/**
+ * OPTIONNEL : sink SQL sur Model::find() & co.
+ *
+ * Ajoute en plus de phalcon-taint.phpstub si l'on veut detecter
+ *     Robot::find('name = ' . $request->get('n'));
+ * ATTENTION : Psalm teinte le tableau entier. Le motif sur et recommande
+ *     Robot::find(['conditions' => 'id = :id:', 'bind' => ['id' => $request->get('id')]]);
+ * est donc signale aussi (faux positif). A n'activer que si le projet n'utilise
+ * jamais find() avec bind, ou avec un baseline.
+ */
+
+namespace Phalcon\Mvc {
+
+    abstract class Model
+    {
+        /** @psalm-taint-sink sql $parameters */
+        public static function find($parameters = null) {}
+
+        /** @psalm-taint-sink sql $parameters */
+        public static function findFirst($parameters = null) {}
+
+        /** @psalm-taint-sink sql $parameters */
+        public static function count($parameters = null) {}
+
+        /** @psalm-taint-sink sql $parameters */
+        public static function sum($parameters = null) {}
+
+        /** @psalm-taint-sink sql $parameters */
+        public static function average($parameters = null) {}
+
+        /** @psalm-taint-sink sql $parameters */
+        public static function maximum($parameters = null) {}
+
+        /** @psalm-taint-sink sql $parameters */
+        public static function minimum($parameters = null) {}
+    }
+}

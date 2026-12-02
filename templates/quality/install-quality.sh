@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Détecte le framework et les outils qualité d'un projet PHP, puis propose d'installer ce qui manque :
 # socle de la stack (PHPStan, Boost/Mate, stubs), runner de tests (PHPUnit, Pest, Codeception),
-# PHP-CS-Fixer, PHPMD, Rector, Infection, GrumPHP (hook pre-commit) et le binaire Cribelo.
+# Psalm (analyse taint : failles de sécurité), PHP-CS-Fixer, PHPMD, Rector, Infection, GrumPHP (hook pre-commit)
+# et le binaire Cribelo.
 # Usage : install-quality.sh [--check | --yes] [projet]   (défaut : dossier courant)
 #   --check  inventaire seulement, rien n'est installé
 #   --yes    installe la sélection recommandée sans poser de question
@@ -62,7 +63,7 @@ runner() {
 # --- Inventaire ----------------------------------------------------------------
 
 inventory() {
-  local r cs cfg
+  local r cs cfg pkg pl
   log
   if [[ -n "$STACK" ]]; then
     log "Framework : $(describe_stack "$DEST" "$STACK")"
@@ -76,6 +77,14 @@ inventory() {
 
   cfg="$(phpstan_config)"
   if composer_json_has phpstan/phpstan; then row ok PHPStan "${cfg:-sans config}"; else row manque PHPStan; fi
+
+  pkg="$(psalm_package)"
+  if [[ -n "$pkg" ]]; then
+    cfg="$(psalm_config)"; pl="$(psalm_plugins)"
+    row ok Psalm "${cfg:-sans config} · plugins : ${pl:-aucun}"
+  else
+    row manque Psalm "(analyse taint : sécurité)"
+  fi
 
   r="$(runner)"
   if [[ -n "$r" ]]; then
@@ -121,7 +130,7 @@ inventory
 log
 log "Installation (Entrée = choix par défaut) :"
 
-DO_SOCLE=0; DO_RUNNER=""; DO_CS=0; DO_MD=0; DO_RECTOR=0; DO_INF=0; DO_GRUMPHP=0; DO_CRIBELO=0
+DO_SOCLE=0; DO_PSALM=0; DO_RUNNER=""; DO_CS=0; DO_MD=0; DO_RECTOR=0; DO_INF=0; DO_GRUMPHP=0; DO_CRIBELO=0
 
 # Socle de la stack : PHPStan + extensions, Boost/Mate, stubs Phalcon (script de la stack).
 if [[ -n "$STACK" ]]; then
@@ -134,6 +143,13 @@ if [[ -n "$STACK" ]]; then
   ask "Socle $STACK ($what) ?" "$def" && DO_SOCLE=1
 elif ! composer_json_has phpstan/phpstan; then
   ask "PHPStan ?" O && DO_SOCLE=1
+fi
+
+# Psalm : taint seulement (le typage reste à PHPStan). Présent sans le plugin du framework : proposer le plugin.
+if [[ -z "$(psalm_package)" ]]; then
+  ask "Psalm taint (analyse de sécurité : injections SQL, XSS, shell…) ?" O && DO_PSALM=1
+elif psalm_plugin_missing "$STACK"; then
+  ask "Psalm : ajouter le plugin $STACK (sources taint du framework : Request…) ?" O && DO_PSALM=1
 fi
 
 if [[ -z "$(runner)" ]]; then
@@ -216,6 +232,13 @@ if [[ $DO_SOCLE -eq 1 ]]; then
     require_dev phpstan/phpstan phpstan/extension-installer
     need_dirs phpstan.neon.dist && write_phpstan_if_missing "${CODE_DIRS[@]}"
   fi
+fi
+
+# Psalm après le socle : même framework, même dossiers de code. Pas dans grumphp.yml (trop lent pour un pre-commit).
+if [[ $DO_PSALM -eq 1 ]]; then
+  log; log "--- psalm taint ---"
+  install_psalm_taint "$STACK" || true
+  log "--- fin psalm ---"; log
 fi
 
 if [[ $DO_CS -eq 1 ]]; then
@@ -336,7 +359,7 @@ if [[ $DO_GRUMPHP -eq 1 ]]; then
         echo "                - ['-c', 'vendor/bin/pint --test']"
       fi
     } > grumphp.yml
-    log "write grumphp.yml (tests et Infection non inclus : trop lents pour un pre-commit)"
+    log "write grumphp.yml (tests, Infection et Psalm non inclus : trop lents pour un pre-commit)"
   fi
   allow_plugin phpro/grumphp
   allow_plugin phpro/grumphp-shim

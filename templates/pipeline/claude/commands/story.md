@@ -56,7 +56,7 @@ Puis fige les tests : `bash .claude/scripts/tests-guard.sh save`.
 
 1. Le `dev` implémente la tâche courante.
 2. `bash .claude/scripts/tests-guard.sh check`. S'il signale un test modifié, annule cette modification auprès du `dev` et rappelle-lui la règle ; si le `dev` conteste un test, tranche avec l'utilisateur, fais corriger par le `tester`, puis refais `save`.
-3. Lance `TEST_CMD`, puis `STATIC_CMD` et `QUALITY_CMD` si elles sont définies. En cas d'échec, renvoie la sortie complète au `dev` et recommence le tour.
+3. Lance `TEST_CMD`, puis `STATIC_CMD`, `SECURITY_CMD` et `QUALITY_CMD` si elles sont définies. En cas d'échec, renvoie la sortie complète au `dev` et recommence le tour.
    Si `MUTATION_CMD` est définie, lance `git add -A` (Infection ne voit pas les fichiers non suivis), puis `MUTATION_CMD`, et écris sa sortie complète dans `.claude/work/mutation.txt` (écrase la précédente). Ne la transmets pas au `dev` : c'est le `reviewer` qui juge les mutants survivants. Sans `MUTATION_CMD`, supprime ce fichier s'il existe.
 4. Le `reviewer` relit le diff de la tâche courante (les tâches déjà approuvées sont commitées, le diff ne contient que la tâche en cours).
 5. Si la première ligne de sa réponse commence par `APPROVED`, commite la tâche (`git add -A && git commit -m "<Tn> : <titre de la tâche>"`) puis passe à la tâche suivante. Si un hook pre-commit échoue, renvoie sa sortie au `dev` comme un échec de tests ; ne contourne jamais le hook (`--no-verify` interdit). Sinon, transmets ses points bloquants tels quels au `dev`. Dans les deux cas, ne transmets pas sa section `Remarques :` (points non bloquants) : garde-la pour le rapport.

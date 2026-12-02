@@ -17,7 +17,7 @@ uuid() {
 # Sans validation interactive possible : outils autorisés d'avance (commandes de stack.md comprises).
 allowed_tools() {
   local t="Read Edit Write Glob Grep Task Bash(git add:*) Bash(git commit:*) Bash(git status:*) Bash(git diff:*) Bash(git log:*) Bash(bash .claude/scripts/*:*)" k v
-  for k in TEST_CMD TEST_FILE_CMD STATIC_CMD FORMAT_CMD SYNTAX_CMD QUALITY_CMD MUTATION_CMD; do
+  for k in TEST_CMD TEST_FILE_CMD STATIC_CMD SECURITY_CMD FORMAT_CMD SYNTAX_CMD QUALITY_CMD MUTATION_CMD; do
     v="$(stack_get "$k")"; [[ -n "$v" ]] && t+=" Bash($v:*)"
   done
   printf '%s' "$t"

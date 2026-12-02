@@ -35,7 +35,7 @@ Les sessions s'arrêtent toutes une première fois sur la validation de leur pla
 Quand le lot est terminé, présente les rapports (`<worktree>/.claude/work/report.md` de chaque story : hypothèses, points ouverts, remarques du reviewer) et demande accord. Puis, branche par branche, depuis la branche de départ :
 
 1. `git merge --no-ff story/<id>` (un conflit : arrête-toi et montre-le) ;
-2. lance `TEST_CMD`, puis `STATIC_CMD` s'il est défini ; en cas d'échec, arrête-toi et montre la sortie ;
+2. lance `TEST_CMD`, puis `STATIC_CMD` et `SECURITY_CMD` s'ils sont définis ; en cas d'échec, arrête-toi et montre la sortie ;
 3. passe la story à `fait` dans `.claude/backlog.md` et committe ce changement.
 
 Une fois toutes les branches du lot fusionnées, capitalise : délègue au sous-agent `knowledge` en mode `merge`, avec les chemins complets des `<worktree>/.claude/work/knowledge-delta.md` existants (un par story). Il met à jour `.claude/knowledge.md` et les `Fournit` du backlog ; committe (`knowledge : lot <n>`) et présente sa réponse. Le lot suivant partira de ces connaissances : fais-le avant de retirer les worktrees, qui contiennent les deltas.

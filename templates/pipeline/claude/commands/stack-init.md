@@ -11,12 +11,12 @@ Lis ce qui existe parmi :
 - `composer.json` et `composer.lock` : version de PHP (`require.php`, `config.platform.php`), framework, `require-dev`, `scripts`, `autoload` et `autoload-dev` ;
 - framework : `artisan` (Laravel), `bin/console` et `symfony.lock` (Symfony), `ext-phalcon` ou `phalcon/phalcon` (Phalcon) ;
 - tests : `phpunit.xml(.dist)`, `tests/Pest.php`, `codeception.yml`, `behat.yml` ;
-- qualité : `phpstan.neon(.dist)`, `psalm.xml`, `.php-cs-fixer(.dist).php`, `pint.json`, `phpcs.xml(.dist)`, `rector.php` ;
+- qualité : `phpstan.neon(.dist)`, `psalm.xml(.dist)`, `.php-cs-fixer(.dist).php`, `pint.json`, `phpcs.xml(.dist)`, `rector.php` ;
 - hook et mutation : `grumphp.yml(.dist)` (liste ses `tasks` pour bâtir `QUALITY_CMD` sans doublon), `infection.json5` ou `infection.json(.dist)` et la version d'Infection dans `composer.lock` (`--git-diff-base` exige la 0.25 ou plus ; en dessous, demande) ;
 - exécution : `Makefile`, `Dockerfile`, `docker-compose.yml`, `.ddev/`, Sail, CI (`.github/workflows`, `.gitlab-ci.yml`) ;
 - user stories : fichiers Markdown dont le nom ou les titres parlent de stories (`docs/*stor*.md`, `docs/stories/`, titres comme `### US-01 · …`). Propose les sources trouvées pour `STORIES_SOURCE` et déduis `STORIES_ID` du format des identifiants (`US-[0-9]+`) ; rien trouvé : demande, ou laisse vide.
 
-Déduis-en tout ce que demande `.claude/stack.md`. Pour les commandes, vérifie que le binaire existe (`vendor/bin/...`) et, si le projet tourne dans un conteneur, préfixe-les (`docker compose exec app ...`, `ddev exec ...`, `./vendor/bin/sail ...`). Lance `TEST_CMD` une fois pour confirmer qu'elle fonctionne.
+Déduis-en tout ce que demande `.claude/stack.md`. Pour les commandes, vérifie que le binaire existe (`vendor/bin/...`) et, si le projet tourne dans un conteneur, préfixe-les (`docker compose exec app ...`, `ddev exec ...`, `./vendor/bin/sail ...`). `SECURITY_CMD` : `psalm.xml(.dist)` présent et binaire `vendor/bin/psalm` (ou `vendor/bin/psalm.phar`) : `vendor/bin/psalm --taint-analysis --no-progress` ; sinon vide. Lance-la une fois : des trouvailles sur du code existant sont normales, signale-les à l'utilisateur (baseline : `--set-baseline=psalm-baseline.xml`) plutôt que de les laisser bloquer `/story`. Lance `TEST_CMD` une fois pour confirmer qu'elle fonctionne.
 
 ## 2. Choisir le reviewer
 

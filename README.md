@@ -54,7 +54,7 @@ templates/laravel/install-quality.sh <projet>         # socle qualité d'une sta
 templates/quality/install-quality.sh <projet>         # inventaire + installation guidée des outils qualité
 ```
 
-`templates/quality/install-quality.sh` détecte le framework et les outils déjà là, puis propose, outil par outil, ce qui manque : socle de la stack (script ci-dessus), runner de tests (PHPUnit, Pest, Codeception), PHP-CS-Fixer, PHPMD, Rector, Infection, GrumPHP (config générée avec les outils présents, hook pre-commit) et le binaire Cribelo. `--check` affiche l'inventaire sans rien installer, `--yes` prend les choix par défaut. Les configs existantes ne sont jamais écrasées.
+`templates/quality/install-quality.sh` détecte le framework et les outils déjà là, puis propose, outil par outil, ce qui manque : socle de la stack (script ci-dessus), runner de tests (PHPUnit, Pest, Codeception), Psalm en analyse taint (injections SQL, XSS, shell… : plugin du framework, `psalm.xml` niveau 8, pas dans GrumPHP car trop lent), PHP-CS-Fixer, PHPMD, Rector, Infection, GrumPHP (config générée avec les outils présents, hook pre-commit) et le binaire Cribelo. `--check` affiche l'inventaire sans rien installer, `--yes` prend les choix par défaut. Les configs existantes ne sont jamais écrasées.
 
 Le chemin du projet est optionnel : sans lui, les scripts travaillent sur le dossier courant (`cd mon-projet && <bootia>/templates/user/install-ai.sh --stack laravel`). Un chemin relatif part du dossier courant.
 
