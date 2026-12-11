@@ -22,9 +22,26 @@ templates/pipeline/install-pipeline.sh --no-cribelo [projet]     # sans garde-fo
 
 Sans chemin, le projet est le dossier courant. Puis, dans Claude Code ou dans Cursor :
 
-1. `/stack-init` : détecte la stack et remplit `.claude/stack.md` (commandes de tests, d'analyse, de formatage, dossier de tests, sources des stories, conventions), en posant ses questions.
+1. `/stack-init` : complète `.claude/stack.md` (commandes de tests, d'analyse, de formatage, dossier de tests, sources des stories, conventions), en ne posant que les questions que le projet ne tranche pas. L'installeur l'a déjà prérempli avec `.claude/scripts/stack-detect.sh` (voir plus bas).
 2. `/backlog` (facultatif) : analyse toutes les stories et calcule l'ordre de réalisation.
 3. `/story <user story>` ou `/story <ID>` : déroule une story, donnée en texte ou prise dans le backlog.
+
+## Préremplissage de `stack.md`
+
+`scripts/stack-detect.sh` lit le projet et écrit dans `stack.md` tout ce qui ne laisse aucun doute, seulement sur les lignes encore `À REMPLIR` : l'installeur le lance à chaque passage, `/stack-init` le relance. Sans option, il affiche ce qu'il trouve sans rien écrire (`bash .claude/scripts/stack-detect.sh`).
+
+| Lu | Rempli |
+|---|---|
+| `composer.json`, `composer.lock` | PHP, framework et versions, `Mocks` (Mockery), fixtures, namespaces PSR-4 (`autoload` et `autoload-dev`) |
+| `phpunit.xml(.dist)`, Pest, Codeception | `TEST_CMD`, `TEST_FILE_CMD` (`--no-coverage` si la config produit des rapports), `TEST_DIR` (dossiers des testsuites) |
+| PHPStan, Larastan, Psalm | `STATIC_CMD` (avec le `memory_limit` de la tâche GrumPHP), `SECURITY_CMD`, niveau et chemins |
+| PHP_CodeSniffer, PHP-CS-Fixer, Pint | `FORMAT_CMD` (`phpcbf` avec un `phpcs.xml(.dist)`, `php-cs-fixer fix`, `pint`) |
+| `grumphp.yml` | `QUALITY_CMD` : `grumphp run --tasks=` sans les tâches déjà lancées par `TEST_CMD`, `STATIC_CMD` ou `MUTATION_CMD` (phpunit, pest, phpstan, psalm, clover_coverage, infection) |
+| Infection | `MUTATION_CMD` si Infection 0.25 ou plus et une configuration |
+| `docs/*stor*.md` | `STORIES_SOURCE` et `STORIES_ID` s'il n'y a qu'une source |
+| sources PSR-4 | `strict_types` si tous les fichiers ou aucun le déclarent |
+
+Le reste est listé sous « À trancher » et laissé à `À REMPLIR` pour `/stack-init` : **formateurs en doublon** (Pint et PHP-CS-Fixer, ou phpcbf et un autre : le hook ne doit en lancer qu'un), indices de conteneur (Docker, DDEV, Sail, FrankenPHP, Dokku), plusieurs sources de stories, `strict_types` partiel, Infection trop ancien, outil installé sans configuration. Une commande déjà remplie qui diffère de la détection est signalée, jamais remplacée. Le hook de formatage accepte le code de sortie 1 de `phpcbf` (fichier corrigé).
 
 ## Backlog : ordonner les stories
 
@@ -138,7 +155,7 @@ L'orchestrateur (la commande `/story`) ne code jamais : il délègue, lance les 
 | Fichier | À la réinstallation |
 |---|---|
 | `.claude/agents/`, `commands/`, `hooks/`, `scripts/` | mis à jour ; copie `.bak` s'ils ont été modifiés localement |
-| `.claude/stack.md` | jamais modifié ; `stack.md.new` et diff si le modèle a de nouvelles clés |
+| `.claude/stack.md` | jamais écrasé ; lignes `À REMPLIR` préremplies par `stack-detect.sh` ; `stack.md.new` et diff si le modèle a de nouvelles clés |
 | `.claude/knowledge.md` | jamais modifié (complété par l'agent `knowledge`) ; à committer |
 | `.claude/settings.json` | fusionné (hooks et `permissions.deny`, avec `php`) |
 | `.claude/cribelo-gate.conf` | conservé avec sa limite sans option ; changé par `--cribelo=<durée>`, retiré par `--no-cribelo` |
