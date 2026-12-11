@@ -1,0 +1,6 @@
+# Généré par templates/pipeline/gen-harness.py depuis claude/ : ne pas modifier à la main.
+agent_type = "subagent"
+display_name = "senior-dev"
+description = "Reprend une tâche sur laquelle le dev a échoué deux fois : diagnostique la cause, corrige le code existant et fait passer les tests."
+system_prompt_id = "senior-dev"
+# active_model = "..."  # choisis ici un modèle moins cher pour tester/dev, plus fort pour planner/reviewer ; sinon celui de la session

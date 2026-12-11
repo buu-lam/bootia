@@ -1,0 +1,12 @@
+# Généré par templates/pipeline/gen-harness.py depuis claude/ : ne pas modifier à la main.
+agent_type = "subagent"
+display_name = "reviewer"
+description = "Relit le diff d'une user story, via OpenRouter ou lui-même selon REVIEW_MODE dans .vibe/stack.md."
+system_prompt_id = "reviewer"
+# active_model = "..."  # choisis ici un modèle moins cher pour tester/dev, plus fort pour planner/reviewer ; sinon celui de la session
+
+[tools.write_file]
+permission = "never"
+
+[tools.edit]
+permission = "never"

@@ -1,0 +1,6 @@
+# Généré par templates/pipeline/gen-harness.py depuis claude/ : ne pas modifier à la main.
+agent_type = "subagent"
+display_name = "tester"
+description = "Écrit les tests PHP d'une user story à partir de .vibe/work/plan.md, avant le code de production."
+system_prompt_id = "tester"
+# active_model = "..."  # choisis ici un modèle moins cher pour tester/dev, plus fort pour planner/reviewer ; sinon celui de la session

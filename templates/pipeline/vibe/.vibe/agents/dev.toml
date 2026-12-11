@@ -1,0 +1,6 @@
+# Généré par templates/pipeline/gen-harness.py depuis claude/ : ne pas modifier à la main.
+agent_type = "subagent"
+display_name = "dev"
+description = "Implémente le code PHP qui fait passer les tests d'une user story et traite les remarques du reviewer."
+system_prompt_id = "dev"
+# active_model = "..."  # choisis ici un modèle moins cher pour tester/dev, plus fort pour planner/reviewer ; sinon celui de la session

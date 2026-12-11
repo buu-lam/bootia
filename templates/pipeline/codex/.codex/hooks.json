@@ -1,0 +1,11 @@
+{
+  "description": "Pipeline bootia (généré par gen-harness.py)",
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "Bash", "hooks": [ { "type": "command", "command": "bash \"$(git rev-parse --show-toplevel)/.codex/hooks/block-dangerous.sh\"", "timeout": 30 } ] }
+    ],
+    "SubagentStart": [
+      { "matcher": "planner|tester|dev|senior-dev|reviewer", "hooks": [ { "type": "command", "command": "bash \"$(git rev-parse --show-toplevel)/.codex/hooks/knowledge-inject.sh\"", "timeout": 30 } ] }
+    ]
+  }
+}

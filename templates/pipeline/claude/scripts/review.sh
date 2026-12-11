@@ -94,7 +94,7 @@ TASK_TEXT="Aucune tâche courante indiquée : relis au regard de tout le plan."
 # Seulement les sections du reviewer, jamais le fichier entier ; repli si knowledge.sh est absent (ancien projet).
 KNOWLEDGE_SH="${CLAUDE_PROJECT_DIR:-$(pwd)}/.claude/scripts/knowledge.sh"
 KNOWLEDGE_TEXT="(aucune)"
-[[ -f "$KNOWLEDGE_SH" ]] && KNOWLEDGE_TEXT="$(bash "$KNOWLEDGE_SH" "Règles issues des reviews" "Patterns à réutiliser" "Décisions métier" "Pièges:test" 2>/dev/null || echo "(aucune)")"
+[[ -f "$KNOWLEDGE_SH" ]] && KNOWLEDGE_TEXT="$(bash "$KNOWLEDGE_SH" pour reviewer 2>/dev/null || echo "(aucune)")"
 
 MUTATION=".claude/work/mutation.txt"
 MUTATION_TEXT="(pas de test de mutation)"

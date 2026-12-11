@@ -1,0 +1,6 @@
+# Généré par templates/pipeline/gen-harness.py depuis claude/ : ne pas modifier à la main.
+agent_type = "subagent"
+display_name = "planner"
+description = "Analyse une user story et le code existant, puis écrit .vibe/work/plan.md découpé en tâches assez petites pour que tester et dev les traitent chacune sans dépasser leur budget de tours."
+system_prompt_id = "planner"
+# active_model = "..."  # choisis ici un modèle moins cher pour tester/dev, plus fort pour planner/reviewer ; sinon celui de la session

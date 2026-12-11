@@ -95,3 +95,7 @@ S'il te manque une information qui change l'ordre ou un prérequis (choix métie
 ## Réponse finale
 
 L'ordre de réalisation (ID et titre), les problèmes, les hypothèses, et la prochaine story prête dont toutes les dépendances sont `fait`.
+
+## Historique
+
+Ne lis jamais `.claude/work/stories/` : c'est l'historique des stories passées, réservé à l'utilisateur. Ce qui compte pour toi est dans `.claude/knowledge.md`.

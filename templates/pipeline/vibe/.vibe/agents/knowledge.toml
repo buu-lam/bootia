@@ -1,0 +1,6 @@
+# Généré par templates/pipeline/gen-harness.py depuis claude/ : ne pas modifier à la main.
+agent_type = "subagent"
+display_name = "knowledge"
+description = "En fin de story, condense ce que la story a appris (carte du code, patterns, pièges, refus du reviewer, décisions métier) dans .vibe/knowledge.md pour que les stories suivantes aillent plus vite."
+system_prompt_id = "knowledge"
+# active_model = "..."  # choisis ici un modèle moins cher pour tester/dev, plus fort pour planner/reviewer ; sinon celui de la session

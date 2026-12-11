@@ -1,0 +1,6 @@
+# Généré par templates/pipeline/gen-harness.py depuis claude/ : ne pas modifier à la main.
+agent_type = "subagent"
+display_name = "backlog"
+description = "Lit les user stories de toutes les sources de STORIES_SOURCE, en déduit les dépendances, l'ordre de réalisation, les problèmes et l'état d'avancement d'après le code, et écrit .vibe/backlog.md."
+system_prompt_id = "backlog"
+# active_model = "..."  # choisis ici un modèle moins cher pour tester/dev, plus fort pour planner/reviewer ; sinon celui de la session

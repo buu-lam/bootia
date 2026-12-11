@@ -33,7 +33,7 @@ Lis `.claude/knowledge.md` (l'existant), `.claude/stack.md`, puis ce que l'orche
 
 - **Carte du code** : où se trouvent les choses qu'on cherche souvent (routes, contrôleurs, entités, services de base, factories, fixtures, helpers de test), une ligne par chemin. Seulement ce qu'il a fallu chercher.
 - **Patterns à réutiliser** : la façon établie de faire une chose récurrente (contrôle d'accès, validation, pagination, test fonctionnel authentifié), avec un fichier exemple.
-- **Pièges** : ce qui a fait perdre des tours, avec la solution, préfixé `[dev]` (implémentation, convention oubliée, API mal utilisée, commande qui échoue sans préfixe, cache à vider) ou `[test]` (test instable, fixture fragile, mutant survivant, base de test à réinitialiser). Le `dev` ne lit que les `[dev]`, le `tester` et le `reviewer` que les `[test]`.
+- **Pièges** : ce qui a fait perdre des tours, avec la solution : implémentation, convention oubliée, API mal utilisée, commande qui échoue sans préfixe, cache à vider, test instable, fixture fragile, mutant survivant, base de test à réinitialiser. Adresse-le avec une étiquette `[pour: …]` aux seuls agents concernés.
 - **Règles issues des reviews** : un refus du reviewer qui pourrait revenir, reformulé en règle à appliquer d'emblée (« charger les relations avec `with()` dans les listes »). Pas les défauts propres à cette story.
 - **Décisions métier** : les réponses de l'utilisateur et les hypothèses validées qui valent au-delà de cette story (règle, droit d'accès, comportement), avec l'identifiant de la story d'origine.
 
@@ -41,13 +41,16 @@ Ne garde pas : ce que `stack.md` dit déjà, ce que le code dit de lui-même en 
 
 ## Écriture de `knowledge.md`
 
-Les agents lisent ce fichier par `.claude/scripts/knowledge.sh`, qui ne garde, sous chaque titre de section, que les lignes commençant par `- ` : une entrée écrite avec `*`, sur deux lignes ou sous un titre modifié est perdue pour eux.
+`knowledge.md` est la source unique. Les agents ne la lisent pas : `.claude/scripts/knowledge.sh` en génère un extrait par agent (`.claude/knowledge/planner.md`, `tester.md`, `dev.md`, `senior-dev.md`, `reviewer.md`). Il ne garde, sous chaque titre de section, que les lignes commençant par `- ` : une entrée écrite avec `*`, sur deux lignes ou sous un titre modifié est perdue pour eux. N'écris jamais dans `.claude/knowledge/` : ces fichiers sont régénérés.
 
-- Une entrée = une seule ligne commençant par `- ` (tiret, espace) : `- AAAA-MM-JJ · <story> · <constat> → <règle>` ; dans Pièges, `- [dev] AAAA-MM-JJ · …` ou `- [test] AAAA-MM-JJ · …`. Pas de retour à la ligne, de sous-puce ni d'astérisque.
+**Destinataires.** Sous chaque titre, la ligne `<!-- pour : … -->` donne les agents qui reçoivent la section. Une entrée qui concerne d'autres agents porte en tête une étiquette `[pour: dev, tester]` (noms : `planner`, `tester`, `dev`, `senior-dev`, `reviewer`) : elle va alors à ces agents seulement, quelle que soit sa section. Écris chaque leçon une seule fois, avec tous ses destinataires : le script la recopie dans chaque extrait. Choisis-les en te demandant qui aurait évité l'erreur en la connaissant (un piège de test que le `dev` provoque : `[pour: dev, tester, reviewer]`). Ne modifie pas les lignes `<!-- pour : … -->` sauf demande de l'utilisateur.
+
+- Une entrée = une seule ligne commençant par `- ` (tiret, espace) : `- AAAA-MM-JJ · <story> · <constat> → <règle>`, ou avec étiquette `- [pour: dev, senior-dev] AAAA-MM-JJ · …`. Pas de retour à la ligne, de sous-puce ni d'astérisque.
 - Chemins et noms de classes permis, jamais de code : des constats et des règles.
 - Avant d'ajouter, cherche une entrée équivalente : fusionne-la (date la plus récente, stories listées : `US-03, US-07`) au lieu d'en créer une. Corrige ou supprime ce que cette story a rendu faux (fichier déplacé, règle changée).
 - 30 entrées au plus par section : au-delà, fusionne les entrées proches et retire les obsolètes.
-- Une entrée hors format ou un piège sans préfixe (fichier antérieur) : remets-la au format et classe-la `[dev]` ou `[test]`.
+- Une entrée hors format (fichier antérieur) : remets-la au format. Les anciennes étiquettes `[dev]` et `[test]` restent comprises (dev et senior-dev ; tester et reviewer) : remplace-les par `[pour: …]` quand tu touches l'entrée.
+- Quand tu as fini, lance `bash .claude/scripts/knowledge.sh build` et vérifie dans les extraits que chaque nouvelle leçon est arrivée chez ses destinataires.
 - Ne change pas les titres des sections, ni leur orthographe, ni les espaces.
 
 ## Fiche du backlog (story du backlog seulement)
@@ -65,8 +68,8 @@ Dans la fiche de la story, remplace la ligne `Fournit :` par ce que le code livr
 ## Patterns à réutiliser
 - AAAA-MM-JJ · <ID> · <constat> → <règle>
 ## Pièges
-- [dev] AAAA-MM-JJ · <ID> · <constat> → <règle>
-- [test] AAAA-MM-JJ · <ID> · <constat> → <règle>
+- [pour: dev, senior-dev] AAAA-MM-JJ · <ID> · <constat> → <règle>
+- [pour: tester, reviewer] AAAA-MM-JJ · <ID> · <constat> → <règle>
 ## Règles issues des reviews
 - AAAA-MM-JJ · <ID> · <constat> → <règle>
 ## Décisions métier
@@ -79,4 +82,4 @@ Sections vides omises. En mode `merge`, dédoublonne entre deltas : deux stories
 
 ## Réponse finale
 
-Les puces ajoutées, modifiées et supprimées (par section), le `Fournit` réel, et les écarts avec les `Requiert :` d'autres stories.
+Les puces ajoutées, modifiées et supprimées (par section, avec leurs destinataires), le `Fournit` réel, et les écarts avec les `Requiert :` d'autres stories.

@@ -1,0 +1,14 @@
+# Généré par templates/pipeline/gen-harness.py depuis claude/ : ne pas modifier à la main.
+
+[[hooks]]
+name = "block-dangerous"
+type = "pre_tool"
+match = "re:bash|process_start"
+command = "bash .vibe/hooks/guard-bash.sh"
+description = "Refuse les commandes destructrices (git push, reset --hard, rm -r…)."
+
+[[hooks]]
+name = "knowledge-inject"
+type = "pre_agent"
+command = "bash .vibe/hooks/knowledge-inject.sh"
+description = "Injecte à chaque sous-agent du pipeline ses connaissances du projet."

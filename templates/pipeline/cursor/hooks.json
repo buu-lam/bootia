@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      { "command": "bash .cursor/hooks/record-role.sh" }
+    ],
+    "subagentStart": [
+      { "command": "bash .cursor/hooks/record-role.sh" }
+    ],
+    "subagentStop": [
+      { "command": "bash .cursor/hooks/record-role.sh" }
+    ],
+    "beforeShellExecution": [
+      { "command": "bash .cursor/hooks/block-dangerous.sh", "failClosed": true }
+    ],
+    "preToolUse": [
+      { "command": "bash .cursor/hooks/guard-path.sh" }
+    ],
+    "beforeReadFile": [
+      { "command": "bash .cursor/hooks/block-env.sh", "failClosed": true }
+    ],
+    "afterFileEdit": [
+      { "command": "bash .cursor/hooks/format-php.sh" }
+    ]
+  }
+}

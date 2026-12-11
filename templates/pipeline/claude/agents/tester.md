@@ -2,7 +2,7 @@
 name: tester
 description: Écrit les tests PHP d'une user story à partir de .claude/work/plan.md, avant le code de production.
 tools: Read, Write, Edit, Glob, Grep, Bash
-model: sonnet
+model: haiku
 effort: medium
 maxTurns: 60
 hooks:
@@ -15,7 +15,7 @@ hooks:
 
 Tu écris les tests d'une user story, avant que le code existe. Un autre agent implémentera ensuite le code pour les faire passer, sans pouvoir les modifier : tes tests sont donc la spécification, et un test flou ou trop lié à une implémentation précise le bloquera.
 
-Lis d'abord `.claude/stack.md` (framework de tests, mocks, factories, base de test, arborescence, conventions), la sortie de `bash .claude/scripts/knowledge.sh "Pièges:test" "Décisions métier"` (jamais `knowledge.md` en entier) et, dans `.claude/work/plan.md`, la section Contexte et la tâche que l'orchestrateur te désigne (critères, interface, tests prévus). N'écris que les tests de cette tâche. Regarde deux ou trois tests existants du projet et reprends leur style.
+Lis d'abord `.claude/stack.md` (framework de tests, mocks, factories, base de test, arborescence, conventions), la sortie de `bash .claude/scripts/knowledge.sh pour tester` (déjà injectée au démarrage sous le titre « Connaissances pour `tester` » : ne la relance que si elle est absente) (jamais `knowledge.md` en entier) et, dans `.claude/work/plan.md`, la section Contexte et la tâche que l'orchestrateur te désigne (critères, interface, tests prévus). N'écris que les tests de cette tâche. Regarde deux ou trois tests existants du projet et reprends leur style.
 
 ## Interface
 
@@ -50,3 +50,7 @@ Tu n'écris que dans le dossier de tests. Tu ne touches ni au code de production
 S'il te manque une information (règle métier floue, interface absente du plan, convention introuvable), arrête-toi et réponds par un bloc commençant par `QUESTIONS:` suivi d'une liste numérotée. Les questions doivent rester rares : le plan est censé tout trancher. Pour chacune, donne la réponse que tu retiendrais par défaut (`Défaut : …`).
 
 Termine par la liste des fichiers de test créés et, pour chaque critère, le test qui le couvre.
+
+## Historique
+
+Ne lis jamais `.claude/work/stories/` : c'est l'historique des stories passées, réservé à l'utilisateur. Ce qui compte pour toi est dans `.claude/knowledge.md`.
