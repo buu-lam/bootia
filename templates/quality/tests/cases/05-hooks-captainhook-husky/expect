@@ -1,0 +1,4 @@
+# Hooks git déjà gérés (CaptainHook + Husky) : GrumPHP marqué ≈ et proposé à non
+# + motif : doit apparaître (regex grep -E) ; - motif : ne doit pas apparaître
++ ^  ≈ +GrumPHP +absent, mais hooks git déjà gérés par : CaptainHook, Husky
++ GrumPHP \? \(tes hooks git sont déjà gérés par CaptainHook, Husky.* → non

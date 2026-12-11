@@ -1,0 +1,9 @@
+{
+    "name": "test/05-hooks-captainhook-husky",
+    "require": {
+        "php": ">=8.2"
+    },
+    "require-dev": {
+        "captainhook/captainhook": "^5"
+    }
+}

@@ -1,0 +1,7 @@
+{
+    "name": "test/03-symfony-nu",
+    "require": {
+        "php": ">=8.2",
+        "symfony/framework-bundle": "^7.3"
+    }
+}

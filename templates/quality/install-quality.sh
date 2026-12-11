@@ -3,8 +3,9 @@
 # socle de la stack (PHPStan, Boost/Mate, stubs), runner de tests (PHPUnit, Pest, Codeception),
 # Psalm (analyse taint : failles de sécurité), PHP-CS-Fixer, PHPMD, Rector, Infection, GrumPHP (hook pre-commit)
 # et le binaire Cribelo.
-# Usage : install-quality.sh [--check | --yes] [projet]   (défaut : dossier courant)
+# Usage : install-quality.sh [--check | --plan | --yes] [projet]   (défaut : dossier courant)
 #   --check  inventaire seulement, rien n'est installé
+#   --plan   inventaire + questions avec leur réponse par défaut, rien n'est installé (tests/run.sh)
 #   --yes    installe la sélection recommandée sans poser de question
 # Les fichiers de config existants ne sont jamais écrasés.
 set -euo pipefail
@@ -20,7 +21,8 @@ for a in "$@"; do
   case "$a" in
     --check) MODE=check ;;
     -y|--yes) MODE=yes ;;
-    -h|--help) sed -n '2,8p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --plan) MODE=plan ;;
+    -h|--help) sed -n '2,9p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
     -*) die "Option inconnue : $a" ;;
     *) TARGET="$a" ;;
   esac
@@ -38,8 +40,9 @@ first_file() { local f; for f in "$@"; do [[ -f "$f" ]] && { printf '%s\n' "$f";
 ask() {
   local q="$1" def="$2" r="" hint="[o/N]"
   [[ "$def" == O ]] && hint="[O/n]"
-  if [[ "$MODE" == yes ]]; then
+  if [[ "$MODE" == yes || "$MODE" == plan ]]; then
     r="$def"
+    [[ "$MODE" == plan ]] && log "  $q → $([[ "$def" == O ]] && echo oui || echo non)"
   else
     read -r -p "  $q $hint " r || true
     r="${r:-$def}"
@@ -47,11 +50,36 @@ ask() {
   [[ "$r" =~ ^[oOyY] ]]
 }
 
-row() { printf '  %-7s %-14s %s\n' "$1" "$2" "${3:-}"; }
+row() {
+  # « ≈ » fait 3 octets : printf compterait mal sa largeur, on l'aligne à la main.
+  if [[ "$1" == "≈" ]]; then printf '  ≈       %-14s %s\n' "$2" "${3:-}"
+  else printf '  %-7s %-14s %s\n' "$1" "$2" "${3:-}"; fi
+}
 
 STACK="$(detect_stack "$DEST")"
 CODE_DIRS=(); for d in src app lib; do [[ -d "$d" ]] && CODE_DIRS+=("$d"); done
 TEST_DIRS=(); [[ -d tests ]] && TEST_DIRS+=(tests)
+
+# Outils qui font à peu près le même travail qu'un outil du catalogue : s'il y en a un, on le signale
+# et la question passe à « non » par défaut. Format : paquet Composer ou fichier/dossier, puis libellé.
+EQUIV_CS=("squizlabs/php_codesniffer:PHP_CodeSniffer" "symplify/easy-coding-standard:Easy Coding Standard" "laravel/pint:Pint")
+EQUIV_MD=("nunomaduro/phpinsights:PHP Insights")
+EQUIV_HOOKS=("captainhook/captainhook:CaptainHook" "brainmaestro/composer-git-hooks:composer-git-hooks" "file:lefthook.yml:Lefthook" "file:.husky:Husky" "file:.pre-commit-config.yaml:pre-commit")
+
+# equivalent EQUIV_XXX → libellés des équivalents présents, séparés par « , » (vide sinon).
+equivalent() {
+  local -n list="$1"; local e out="" key label
+  for e in "${list[@]}"; do
+    if [[ "$e" == file:* ]]; then
+      e="${e#file:}"; key="${e%%:*}"; label="${e#*:}"
+      [[ -e "$key" ]] && out+="${out:+, }$label"
+    else
+      key="${e%%:*}"; label="${e#*:}"
+      composer_json_has "$key" && out+="${out:+, }$label"
+    fi
+  done
+  printf '%s' "$out"
+}
 
 runner() {
   if composer_json_has pestphp/pest; then echo Pest
@@ -99,11 +127,16 @@ inventory() {
   fi
 
   cs="$(first_file .php-cs-fixer.dist.php .php-cs-fixer.php .php_cs.dist .php_cs)"
-  if has_any friendsofphp/php-cs-fixer php-cs-fixer/shim; then row ok PHP-CS-Fixer "${cs:-sans config}"; else row manque PHP-CS-Fixer; fi
+  if has_any friendsofphp/php-cs-fixer php-cs-fixer/shim; then row ok PHP-CS-Fixer "${cs:-sans config}"
+  elif [[ -n "$(equivalent EQUIV_CS)" ]]; then row "≈" PHP-CS-Fixer "absent, mais déjà : $(equivalent EQUIV_CS)"
+  else row manque PHP-CS-Fixer; fi
   if composer_json_has laravel/pint; then row ok Pint "$(first_file pint.json)"; fi
+  if composer_json_has squizlabs/php_codesniffer; then row ok PHPCS "$(first_file phpcs.xml phpcs.xml.dist .phpcs.xml .phpcs.xml.dist)"; fi
 
   cfg="$(first_file phpmd.xml phpmd.xml.dist phpmd.dist.xml)"
-  if composer_json_has phpmd/phpmd; then row ok PHPMD "${cfg:-sans config}"; else row manque PHPMD; fi
+  if composer_json_has phpmd/phpmd; then row ok PHPMD "${cfg:-sans config}"
+  elif [[ -n "$(equivalent EQUIV_MD)" ]]; then row "≈" PHPMD "absent, mais déjà : $(equivalent EQUIV_MD)"
+  else row manque PHPMD; fi
 
   cfg="$(first_file rector.php)"
   if composer_json_has rector/rector; then row ok Rector "${cfg:-sans config}"; else row manque Rector; fi
@@ -112,7 +145,9 @@ inventory() {
   if composer_json_has infection/infection; then row ok Infection "${cfg:-sans config}"; else row manque Infection; fi
 
   cfg="$(first_file grumphp.yml grumphp.yaml grumphp.yml.dist grumphp.yaml.dist grumphp.dist.yml)"
-  if has_any phpro/grumphp phpro/grumphp-shim; then row ok GrumPHP "${cfg:-sans config}"; else row manque GrumPHP; fi
+  if has_any phpro/grumphp phpro/grumphp-shim; then row ok GrumPHP "${cfg:-sans config}"
+  elif [[ -n "$(equivalent EQUIV_HOOKS)" ]]; then row "≈" GrumPHP "absent, mais hooks git déjà gérés par : $(equivalent EQUIV_HOOKS)"
+  else row manque GrumPHP; fi
 
   if command -v cribelo >/dev/null 2>&1; then row ok Cribelo "$(cribelo --version 2>/dev/null | head -n 1)"; else row manque Cribelo "(binaire, hors Composer)"; fi
 
@@ -154,8 +189,9 @@ fi
 
 if [[ -z "$(runner)" ]]; then
   def_runner=1; [[ "$STACK" == laravel && -f tests/Pest.php ]] && def_runner=2
-  if [[ "$MODE" == yes ]]; then
+  if [[ "$MODE" == yes || "$MODE" == plan ]]; then
     choice="$def_runner"
+    [[ "$MODE" == plan ]] && log "  Runner de tests → $(case "$choice" in 1) echo PHPUnit ;; 2) echo Pest ;; 3) echo Codeception ;; *) echo aucun ;; esac)"
   else
     log "  Runner de tests : 1) PHPUnit  2) Pest  3) Codeception  0) aucun"
     read -r -p "  Choix [$def_runner] " choice || true
@@ -166,13 +202,22 @@ fi
 HAS_TESTS=1; [[ -z "$(runner)" && ( -z "$DO_RUNNER" || "$DO_RUNNER" == none ) ]] && HAS_TESTS=0
 
 if ! has_any friendsofphp/php-cs-fixer php-cs-fixer/shim; then
+  eq="$(equivalent EQUIV_CS)"
   if composer_json_has laravel/pint || [[ "$STACK" == laravel ]]; then
     ask "PHP-CS-Fixer ? (Pint fait déjà le formatage sous Laravel)" N && DO_CS=1
+  elif [[ -n "$eq" ]]; then
+    ask "PHP-CS-Fixer ? (tu as déjà $eq, qui fait à peu près la même chose)" N && DO_CS=1
+  elif [[ "$STACK" == symfony ]]; then
+    ask "PHP-CS-Fixer (règles @Symfony, l'outil de formatage du framework) ?" O && DO_CS=1
   else
     ask "PHP-CS-Fixer ?" O && DO_CS=1
   fi
 fi
-composer_json_has phpmd/phpmd || { ask "PHPMD ?" O && DO_MD=1; }
+if ! composer_json_has phpmd/phpmd; then
+  eq="$(equivalent EQUIV_MD)"
+  if [[ -n "$eq" ]]; then ask "PHPMD ? (tu as déjà $eq, qui fait à peu près la même chose)" N && DO_MD=1
+  else ask "PHPMD ?" O && DO_MD=1; fi
+fi
 composer_json_has rector/rector || { ask "Rector (refactoring et montées de version PHP) ?" N && DO_RECTOR=1; }
 if ! composer_json_has infection/infection; then
   if [[ $HAS_TESTS -eq 0 ]]; then
@@ -183,8 +228,14 @@ if ! composer_json_has infection/infection; then
     ask "Infection (tests de mutation, utilisé par /story) ?" O && DO_INF=1
   fi
 fi
-has_any phpro/grumphp phpro/grumphp-shim || { ask "GrumPHP (hook pre-commit qui lance les outils ci-dessus) ?" O && DO_GRUMPHP=1; }
+if ! has_any phpro/grumphp phpro/grumphp-shim; then
+  eq="$(equivalent EQUIV_HOOKS)"
+  if [[ -n "$eq" ]]; then ask "GrumPHP ? (tes hooks git sont déjà gérés par $eq : deux gestionnaires se marcheraient dessus)" N && DO_GRUMPHP=1
+  else ask "GrumPHP (hook pre-commit qui lance les outils ci-dessus) ?" O && DO_GRUMPHP=1; fi
+fi
 command -v cribelo >/dev/null 2>&1 || { ask "Cribelo (temps de relecture des diffs, binaire externe) ?" N && DO_CRIBELO=1; }
+
+[[ "$MODE" == plan ]] && exit 0
 
 # --- Installation --------------------------------------------------------------
 

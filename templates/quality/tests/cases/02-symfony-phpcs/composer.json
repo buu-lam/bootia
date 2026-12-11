@@ -1,0 +1,15 @@
+{
+    "name": "test/02-symfony-phpcs",
+    "require": {
+        "php": ">=8.2",
+        "symfony/framework-bundle": "^6.4"
+    },
+    "require-dev": {
+        "phpstan/phpstan": "^2",
+        "phpunit/phpunit": "^12",
+        "squizlabs/php_codesniffer": "^3",
+        "phpmd/phpmd": "^2",
+        "infection/infection": "^0.29",
+        "phpro/grumphp": "^2"
+    }
+}

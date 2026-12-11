@@ -1,0 +1,8 @@
+# Symfony avec tout le catalogue : rien n'est proposé à oui
+# + motif : doit apparaître (regex grep -E) ; - motif : ne doit pas apparaître
++ ^  ok +Psalm +psalm.xml · plugins : plugin-symfony
++ ^  ok +PHP-CS-Fixer +.php-cs-fixer.dist.php
++ Socle symfony .* → non
+- → oui
+- ^  manque
+- ^  ≈
