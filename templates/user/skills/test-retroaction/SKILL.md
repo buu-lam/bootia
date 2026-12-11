@@ -21,3 +21,7 @@ Corrigé: <échec> → <cause> → <correctif>
 Reste  : <risque non couvert>
 Suite  : phpstan <paths> ; codeception <suite minimale ou "non concerné">
 ```
+
+## Ajouts du projet
+
+Si le fichier `.bootia/local/skills/test-retroaction.md` existe, lis-le avant de commencer : il complète cette skill et prime sur elle en cas de conflit.

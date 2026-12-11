@@ -2,10 +2,15 @@
 """Génère les variantes Codex et Mistral Vibe du pipeline à partir de claude/ (la source).
 
 Usage : python3 templates/pipeline/gen-harness.py
-Relance-le après chaque modification de claude/ : codex/ et vibe/ sont écrasés.
-Ne modifie pas codex/ ni vibe/ à la main.
+Relance-le après chaque modification de claude/ : codex/, vibe/ et opencode/ sont écrasés.
+Ne modifie pas codex/, vibe/ ni opencode/ à la main.
+
+python3 templates/pipeline/gen-harness.py --check
+    Régénère dans un dossier temporaire et compare avec codex/, vibe/ et opencode/.
+    Liste les fichiers qui diffèrent, manquent ou sont en trop, puis sort en 1.
+    Ne touche à aucun fichier du dépôt.
 """
-import re, shutil, stat
+import os, re, shutil, stat, subprocess, sys, tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -253,6 +258,45 @@ export const Bootia = async ({ $, worktree, directory }) => {
 };
 """
 
+def compare(gen, cur):
+    """Liste (nature, chemin relatif) des fichiers de gen qui diffèrent de cur, manquent ou sont en trop."""
+    def files(base):
+        return {p.relative_to(base).as_posix() for p in base.rglob("*") if p.is_file()} if base.is_dir() else set()
+    a, b = files(gen), files(cur)
+    out = [("manque", p) for p in sorted(a - b)]
+    out += [("en trop", p) for p in sorted(b - a)]
+    out += [("diffère", p) for p in sorted(a & b) if (gen / p).read_bytes() != (cur / p).read_bytes()]
+    return out
+
+def check():
+    """Régénère toutes les variantes dans une copie temporaire (claude/ et ce script) et compare au dépôt."""
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        shutil.copytree(SRC, tmp / "claude")
+        shutil.copy2(Path(__file__).resolve(), tmp / "gen-harness.py")
+        env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
+        r = subprocess.run([sys.executable, str(tmp / "gen-harness.py")], capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
+        if r.returncode != 0:
+            print(r.stderr or r.stdout, file=sys.stderr)
+            print("Génération impossible : corrige claude/ avant de vérifier les variantes.", file=sys.stderr)
+            return 1
+        problems = [f"{d}/{p} : {nature}" for d in ("codex", "vibe", "opencode")
+                    for nature, p in compare(tmp / d, ROOT / d)]
+    if problems:
+        print("\n".join(problems))
+        print("Variantes désynchronisées avec claude/ : relance gen-harness.py (puis valide avec validate-harness.py).")
+        return 1
+    print("Variantes à jour avec claude/.")
+    return 0
+
 if __name__ == "__main__":
+    args = sys.argv[1:]
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")  # accents identiques quelle que soit la console (Windows)
+    if args == ["--check"]:
+        raise SystemExit(check())
+    if args:
+        print(f"Option inconnue : {' '.join(args)}\nUsage : gen-harness.py [--check]", file=sys.stderr)
+        raise SystemExit(2)
     gen_codex(); gen_vibe(); gen_opencode()
     print("Généré : templates/pipeline/codex/, vibe/ et opencode/")

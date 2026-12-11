@@ -1,0 +1,5 @@
+# AGENTS.md existant : consigne locale ajoutée une seule fois, README créé
+= AGENTS.md MON-AGENTS
+= AGENTS.md \.bootia/local/AGENTS\.md
++ .bootia/local/README.md
+~ skip  consigne locale

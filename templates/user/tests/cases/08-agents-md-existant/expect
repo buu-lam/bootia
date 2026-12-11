@@ -1,0 +1,7 @@
+# AGENTS.md et CLAUDE.md déjà présents : non écrasés
++ .claude/skills/sparring-senior/SKILL.md
++ .agents/skills/sparring-senior/SKILL.md
+= AGENTS.md MA-REGLE-PERSO
+= CLAUDE.md MON-CLAUDE
+~ skip  AGENTS.md
+~ skip  CLAUDE.md

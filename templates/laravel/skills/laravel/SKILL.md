@@ -45,3 +45,7 @@ vendor/bin/phpstan analyse --memory-limit=1G <paths>
 ```
 
 `php artisan test` marche avec Pest et PHPUnit. Avec Codeception : `vendor/bin/codecept run Unit`.
+
+## Ajouts du projet
+
+Si le fichier `.bootia/local/skills/laravel.md` existe, lis-le avant de commencer : il complète cette skill et prime sur elle en cas de conflit.

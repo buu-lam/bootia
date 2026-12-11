@@ -11,3 +11,7 @@ description: Implémente une feature fullstack de bout en bout (modèle, validat
 4. Réutiliser les primitives du projet (Form Request, DTO, voter, Resource Filament…). Pas de nouvelle lib sans besoin bloquant.
 5. Tester le chemin heureux et au moins un cas d'erreur (403, 404 ou 422).
 6. Enchaîner : tests unitaires → `test-retroaction` → `refactor-retroaction` → PHPStan sur les fichiers touchés → Codeception si HTTP ou UI a changé.
+
+## Ajouts du projet
+
+Si le fichier `.bootia/local/skills/fullstack-feature.md` existe, lis-le avant de commencer : il complète cette skill et prime sur elle en cas de conflit.

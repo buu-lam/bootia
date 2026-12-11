@@ -1,0 +1,7 @@
+# .bootia/local : fichiers existants conservés après deux lancements
++ .bootia/local/AGENTS.md
+= .bootia/local/AGENTS.md MON-AJOUT-GLOBAL
+= .bootia/local/skills/test-retroaction.md MON-AJOUT-SKILL
+= .bootia/local/README.md MON-README
+= .claude/skills/test-retroaction/SKILL.md \.bootia/local/skills/test-retroaction\.md
+= .agents/skills/sparring-senior/SKILL.md \.bootia/local/skills/sparring-senior\.md

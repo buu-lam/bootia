@@ -38,3 +38,9 @@ Les skills sont dans le dossier de skills de l'outil (`.claude/skills/`, `.agent
 # Dans la documentation
 
 Tout bloc de code a un identifiant de langage, un seul langage par bloc : `bash`, `php` (aussi pour PHTML), `js`, `jsx`, `ts`, `tsx`, `twig`, `blade`, `css`, `scss`, `yaml`, `json`, `sql`, `html`, `xml`… Composant Riot : `html` pour le tag, `js` pour le script, `css` ou `scss` pour le style. Jamais `phtml` ni `riot` (bloc gris) : nommer le fichier dans le texte autour.
+
+<!-- bootia:local -->
+# Consignes locales
+
+Si le fichier `.bootia/local/AGENTS.md` existe, lis-le avant de commencer : il complète ce fichier et prime sur lui en cas de conflit.
+<!-- /bootia:local -->

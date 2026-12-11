@@ -32,3 +32,7 @@ Action : appliqué | reporté
 ```
 
 Si le refactor touche du comportement : relancer les tests puis `test-retroaction`.
+
+## Ajouts du projet
+
+Si le fichier `.bootia/local/skills/refactor-retroaction.md` existe, lis-le avant de commencer : il complète cette skill et prime sur elle en cas de conflit.

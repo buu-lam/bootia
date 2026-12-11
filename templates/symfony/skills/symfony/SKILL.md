@@ -49,3 +49,7 @@ vendor/bin/phpstan analyse --memory-limit=1G <paths>
 ```
 
 En 5.x avec `symfony/phpunit-bridge` : `bin/phpunit`. Avec Codeception : `vendor/bin/codecept run Unit`.
+
+## Ajouts du projet
+
+Si le fichier `.bootia/local/skills/symfony.md` existe, lis-le avant de commencer : il complète cette skill et prime sur elle en cas de conflit.

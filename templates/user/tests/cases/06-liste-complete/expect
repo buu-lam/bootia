@@ -1,0 +1,10 @@
+# liste complète dans le désordre : dossiers partagés copiés une fois
++ AGENTS.md
++ CLAUDE.md
++ .claude/skills/sparring-senior/SKILL.md
++ .cursor/skills/sparring-senior/SKILL.md
++ .agents/skills/sparring-senior/SKILL.md
+- .vibe
+- .opencode
+~ skip  .vibe/skills
+~ skip  .opencode/skills

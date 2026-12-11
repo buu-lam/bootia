@@ -47,3 +47,7 @@ php -l <fichier.php>
 ```
 
 Garder la commande de test du repo (script `composer test`, Makefile) si elle existe.
+
+## Ajouts du projet
+
+Si le fichier `.bootia/local/skills/phalcon.md` existe, lis-le avant de commencer : il complète cette skill et prime sur elle en cas de conflit.

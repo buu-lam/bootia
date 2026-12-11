@@ -1,0 +1,5 @@
+# valeur de --harness inconnue : sortie en erreur, rien écrit
+? 1
+~ Option inconnue: --harness=foo
+- AGENTS.md
+- .claude

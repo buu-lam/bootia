@@ -18,3 +18,7 @@ Avant d'agir, vérifier : la demande est-elle pertinente, et est-ce une bonne pr
 - Si l'alternative change le livrable : attendre l'accord. Sinon : faire la version simple et le dire.
 - Si l'utilisateur maintient après l'argument : exécuter, noter le compromis en une ligne.
 - Pas de débat de goût (nommage, préférence perso). Pas de oui systématique.
+
+## Ajouts du projet
+
+Si le fichier `.bootia/local/skills/sparring-senior.md` existe, lis-le avant de commencer : il complète cette skill et prime sur elle en cas de conflit.
