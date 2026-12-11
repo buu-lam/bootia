@@ -1,6 +1,6 @@
 # Stack du projet
 
-Source de vérité pour l'orchestrateur, les sous-agents et les hooks. Rempli par `/stack-init`.
+Source de vérité pour l'orchestrateur, les sous-agents et les hooks. Prérempli à l'installation par `scripts/stack-detect.sh`, complété par `/stack-init`.
 Les lignes `CLE: valeur` sont lues par des scripts : une clé par ligne, valeur sur la même ligne, vide si sans objet.
 
 ## Commandes (lues par les scripts)

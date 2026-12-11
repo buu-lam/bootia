@@ -35,7 +35,7 @@ templates/pipeline/            # pipeline TDD pour Claude Code (projet PHP)
 └── claude/
     ├── stack.md               # source de vérité : commandes, conventions, REVIEW_MODE
     ├── knowledge.md           # mémoire entre stories, complétée par l'agent knowledge
-    ├── commands/              # /stack-init (remplit stack.md), /story (orchestrateur)
+    ├── commands/              # /stack-init (complète stack.md), /story (orchestrateur)
     ├── agents/                # tester, dev, reviewer (modèle, effort et maxTurns dans l'en-tête)
     ├── scripts/               # review.sh (OpenRouter), tests-guard.sh (tests figés), knowledge.sh (sections par agent)
     ├── hooks/                 # blocage des commandes destructrices, formatage PHP, garde des chemins écrits,
@@ -81,7 +81,7 @@ templates/pipeline/install-pipeline.sh --cribelo=45m <projet>    # garde-fou san
 templates/pipeline/install-pipeline.sh --no-cribelo <projet>     # sans garde-fou
 ```
 
-Puis, dans Claude Code : `/stack-init` remplit `.claude/stack.md`, `/story <user story>` enchaîne plan, tests, implémentation et review.
+Puis, dans Claude Code : `/stack-init` complète `.claude/stack.md`, prérempli par l'installeur, `/story <user story>` enchaîne plan, tests, implémentation et review.
 
 Déroulé, agents, garde-fous et comportement à la réinstallation : [templates/pipeline/README.md](templates/pipeline/README.md).
 

@@ -28,7 +28,10 @@ for key in FORMAT_CMD SYNTAX_CMD; do
   [[ -z "$cmd" || "$cmd" == "À REMPLIR" ]] && continue
   # La commande vient de stack.md, fichier du projet : découpage sur les espaces voulu.
   # shellcheck disable=SC2086
-  if ! out="$($cmd "$FILE" 2>&1)"; then
+  out="$($cmd "$FILE" 2>&1)"; code=$?
+  # phpcbf 3.x sort en 1 quand il a corrigé le fichier : c'est un succès.
+  [[ $code -eq 1 && "$cmd" == *phpcbf* ]] && code=0
+  if (( code != 0 )); then
     printf '%s a échoué sur %s :\n%s\n' "$key" "$FILE" "$out" >&2
     exit 2
   fi

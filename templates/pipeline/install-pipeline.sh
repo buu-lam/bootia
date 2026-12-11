@@ -11,7 +11,8 @@
 #   --no-cribelo        saute l'étape Cribelo, et retire le garde-fou s'il était installé
 #   Sans option : la question est posée, sauf si le garde-fou est déjà installé (mode et limite conservés).
 # Relançable : agents, commandes, hooks et scripts sont mis à jour (copie .bak si modifiés localement) ;
-# stack.md et knowledge.md ne sont jamais modifiés (modèle dans .new s'il a de nouvelles clés ou sections).
+# stack.md et knowledge.md ne sont jamais écrasés (modèle dans .new s'il a de nouvelles clés ou sections) ;
+# les lignes de stack.md encore « À REMPLIR » sont préremplies par scripts/stack-detect.sh.
 set -euo pipefail
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CRIBELO=ask; CRIBELO_LIMIT=""; HARNESS=""
@@ -76,6 +77,23 @@ if ! command -v php >/dev/null 2>&1 && command -v php.bat >/dev/null 2>&1; then
   php() { php.bat "$@"; }
 fi
 
+# Préremplit <harness>/stack.md avec ce que stack-detect.sh trouve dans le projet (lignes « À REMPLIR » seulement).
+prefill_stack() {
+  local dir="$1"
+  [[ -f "$DEST/$dir/scripts/stack-detect.sh" && -f "$DEST/$dir/stack.md" ]] || return 0
+  grep -q 'À REMPLIR' "$DEST/$dir/stack.md" || return 0
+  echo "Préremplissage de $dir/stack.md :"
+  local out
+  if ! out="$(bash "$DEST/$dir/scripts/stack-detect.sh" --write "$DEST" 2>&1)"; then
+    printf '%s\n' "$out" | sed 's/^/  /'
+    echo "  warn  stack-detect.sh a échoué : /stack-init remplira tout"
+    return 0
+  fi
+  # Rapport complet une fois ; pour les harness suivants, seulement le bilan d'écriture.
+  if [[ -z "${PREFILL_SHOWN:-}" ]]; then printf '%s\n' "$out" | sed 's/^/  /'; PREFILL_SHOWN=1
+  else printf '%s\n' "$out" | sed -n '/^stack.md :/,$p' | sed 's/^/  /'; fi
+}
+
 if (( W_CLAUDE )); then
 C="$DEST/.claude"
 mkdir -p "$C/commands" "$C/agents" "$C/scripts" "$C/hooks"
@@ -116,7 +134,7 @@ install_managed() {
 
 for f in commands/stack-init.md commands/story.md commands/backlog.md commands/plan-lots.md \
          agents/planner.md agents/tester.md agents/dev.md agents/senior-dev.md agents/reviewer.md agents/backlog.md agents/knowledge.md \
-         scripts/review.sh scripts/tests-guard.sh scripts/run-lots.sh scripts/knowledge.sh hooks/block-dangerous.sh hooks/format-php.sh hooks/guard-path.sh hooks/knowledge-inject.sh; do
+         scripts/review.sh scripts/tests-guard.sh scripts/run-lots.sh scripts/knowledge.sh scripts/stack-detect.sh hooks/block-dangerous.sh hooks/format-php.sh hooks/guard-path.sh hooks/knowledge-inject.sh; do
   install_managed "$f"
 done
 chmod +x "$C"/scripts/*.sh "$C"/hooks/*.sh
@@ -151,8 +169,9 @@ install_user_file() {
   echo "      Modèle écrit dans .claude/$f.new : fusion manuelle, puis supprimer le .new."
   (cd "$DEST" && diff -u ".claude/$f" ".claude/$f.new") || true
 }
-install_user_file stack.md "à remplir avec /stack-init"
+install_user_file stack.md "à compléter avec /stack-init"
 install_user_file knowledge.md "complété en fin de story par l'agent knowledge, à committer"
+prefill_stack .claude
 
 if [[ ! -e "$C/settings.json" ]]; then
   cp "$SRC/claude/settings.json" "$C/settings.json"
@@ -307,7 +326,7 @@ install_cursor_tree() {
     install_mapped "skills/$name/SKILL.md" "$SRC/cursor/$f" "$C/skills/$name/SKILL.md"
   done
   for f in agents/planner.md agents/tester.md agents/dev.md agents/senior-dev.md agents/reviewer.md agents/backlog.md agents/knowledge.md \
-           scripts/review.sh scripts/tests-guard.sh scripts/run-lots.sh scripts/knowledge.sh \
+           scripts/review.sh scripts/tests-guard.sh scripts/run-lots.sh scripts/knowledge.sh scripts/stack-detect.sh \
            hooks/block-dangerous.sh hooks/format-php.sh hooks/guard-path.sh hooks/record-role.sh hooks/block-env.sh; do
     [[ -f "$SRC/cursor/$f" ]] || continue
     install_mapped "$f" "$SRC/cursor/$f" "$C/$f"
@@ -340,8 +359,9 @@ install_cursor_tree() {
     echo "      Modèle écrit dans .cursor/$f.new : fusion manuelle, puis supprimer le .new."
     (cd "$DEST" && diff -u ".cursor/$f" ".cursor/$f.new") || true
   }
-  install_user_file stack.md "à remplir avec /stack-init"
+  install_user_file stack.md "à compléter avec /stack-init"
   install_user_file knowledge.md "complété en fin de story par l'agent knowledge, à committer"
+  prefill_stack .cursor
 
   if [[ ! -e "$C/hooks.json" ]]; then
     cp "$SRC/cursor/hooks.json" "$C/hooks.json"
@@ -458,16 +478,19 @@ if (( W_CODEX )); then
   echo
   echo "Pipeline Codex :"
   install_generated_tree codex .codex
+  prefill_stack .codex
 fi
 if (( W_VIBE )); then
   echo
   echo "Pipeline Mistral Vibe :"
   install_generated_tree vibe .vibe
+  prefill_stack .vibe
 fi
 if (( W_OPENCODE )); then
   echo
   echo "Pipeline OpenCode :"
   install_generated_tree opencode .opencode
+  prefill_stack .opencode
 fi
 
 echo

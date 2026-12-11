@@ -166,7 +166,7 @@ def orchestrator_intro(body, h):
     return body
 
 def scripts(d, h):
-    for s in ["review.sh", "tests-guard.sh", "knowledge.sh"]:
+    for s in ["review.sh", "tests-guard.sh", "knowledge.sh", "stack-detect.sh"]:
         wr(d / "scripts" / s, common(rd(SRC / "scripts" / s), h), True)
     for f in ["stack.md", "knowledge.md"]:
         wr(d / f, common(rd(SRC / f), h))
