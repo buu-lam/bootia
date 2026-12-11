@@ -1,0 +1,4 @@
+# PHP Insights présent : PHPMD marqué ≈ et proposé à non
+# + motif : doit apparaître (regex grep -E) ; - motif : ne doit pas apparaître
++ ^  ≈ +PHPMD +absent, mais déjà : PHP Insights
++ PHPMD \? \(tu as déjà PHP Insights.* → non

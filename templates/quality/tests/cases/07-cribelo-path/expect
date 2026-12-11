@@ -1,0 +1,4 @@
+# Cribelo dans le PATH (binaire hors Composer) : détecté, plus de question
+# + motif : doit apparaître (regex grep -E) ; - motif : ne doit pas apparaître
++ ^  ok +Cribelo +cribelo 1\.2\.3
+- Cribelo \(temps

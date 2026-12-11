@@ -1,0 +1,9 @@
+{
+    "packages": [
+        {
+            "name": "symfony/framework-bundle",
+            "version": "v7.3.1"
+        }
+    ],
+    "packages-dev": []
+}

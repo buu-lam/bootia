@@ -1,0 +1,12 @@
+# Symfony avec PHP_CodeSniffer (comme symforesa) : PHP-CS-Fixer marqué ≈ et proposé à non
+# + motif : doit apparaître (regex grep -E) ; - motif : ne doit pas apparaître
++ ^Framework : symfony \(versions inconnues
++ ^  ≈ +PHP-CS-Fixer +absent, mais déjà : PHP_CodeSniffer
++ ^  ok +PHPCS +phpcs.xml.dist
++ ^  ok +PHPStan +phpstan.dist.neon
++ Socle symfony .* → non
++ PHP-CS-Fixer \? \(tu as déjà PHP_CodeSniffer, qui fait à peu près la même chose\) → non
++ Psalm taint .* → oui
+- PHPMD \?
+- GrumPHP .*→
+- Runner de tests
