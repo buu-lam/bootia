@@ -1,0 +1,5 @@
+# Symfony 7.3 sans outil : version lue dans composer.lock, PHP-CS-Fixer @Symfony recommandé
+# + motif : doit apparaître (regex grep -E) ; - motif : ne doit pas apparaître
++ ^Framework : Symfony 7\.3\.1
++ Socle symfony .* → oui
++ PHP-CS-Fixer \(règles @Symfony.* → oui

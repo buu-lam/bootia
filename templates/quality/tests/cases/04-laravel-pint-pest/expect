@@ -1,0 +1,9 @@
+# Laravel + Pint + Pest : pas de PHP-CS-Fixer, Infection à non (Pest --mutate)
+# + motif : doit apparaître (regex grep -E) ; - motif : ne doit pas apparaître
++ ^Framework : laravel
++ ^  ok +Pint +pint.json
++ ^  ok +Pest
++ ^  ≈ +PHP-CS-Fixer +absent, mais déjà : Pint
++ Pint fait déjà le formatage sous Laravel\) → non
++ Infection \? \(Pest 3.* → non
+- Runner de tests

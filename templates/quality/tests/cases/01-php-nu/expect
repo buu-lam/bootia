@@ -1,0 +1,14 @@
+# PHP seul, aucun outil : tout est proposé avec les choix par défaut
+# + motif : doit apparaître (regex grep -E) ; - motif : ne doit pas apparaître
++ ^Framework : aucun reconnu
++ ^  manque +PHPStan
++ PHPStan \? → oui
++ Psalm taint .* → oui
++ Runner de tests → PHPUnit
++   PHP-CS-Fixer \? → oui
++ PHPMD \? → oui
++ Rector .* → non
++ Infection \(tests de mutation.* → oui
++ GrumPHP \(hook pre-commit.* → oui
++ ^  manque +Cribelo
++ Cribelo \(temps.* → non

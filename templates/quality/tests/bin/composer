@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Faux composer pour les tests : --plan n'installe rien, il suffit qu'il existe.
+echo "composer simulé (tests) : $*" >&2
+exit 0

@@ -1,0 +1,9 @@
+{
+    "name": "test/06-phpinsights",
+    "require": {
+        "php": ">=8.2"
+    },
+    "require-dev": {
+        "nunomaduro/phpinsights": "^2"
+    }
+}

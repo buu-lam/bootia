@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Faux cribelo pour les tests : seul --version est utilisé par install-quality.sh.
+echo "cribelo 1.2.3"
