@@ -1,0 +1,4 @@
+# nativephp/mobile v3 : mode WebView
++ AGENTS.md
+= AGENTS.md mode WebView
+~ interface : nativephp-webview

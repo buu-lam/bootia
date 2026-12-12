@@ -21,7 +21,7 @@ Toujours signaler. Ne modifier que le code qui vient d'être écrit, sauf refact
 
 God class, fat controller ou model, copier-coller (extraire à la 3ᵉ occurrence), feature envy, train wreck `$a->b()->c()`, shotgun surgery, golden hammer (service ou interface pour 8 lignes), singleton caché, static mutable, code mort commenté, flag booléen qui change le rôle.
 
-Utiliser les primitives déjà présentes dans le repo (Form Request, voter, service DI, Resource Filament…) plutôt qu'en créer.
+Utiliser les primitives déjà présentes dans le repo (Form Request, voter, service DI, composant d'écran du projet…) plutôt qu'en créer.
 
 ## Compte-rendu
 

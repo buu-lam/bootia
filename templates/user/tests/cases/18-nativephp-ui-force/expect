@@ -1,0 +1,4 @@
+# --ui webview force le mode sur un projet natif
++ AGENTS.md
+= AGENTS.md mode WebView
+~ interface : nativephp-webview

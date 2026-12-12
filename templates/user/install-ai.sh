@@ -11,6 +11,7 @@
 #   Dossier partagé = copie unique : .agents/skills/ est lu aussi par Vibe et OpenCode (et OpenCode lit .claude/skills/),
 #   donc vibe et opencode ne créent pas leur propre dossier si un de ces dossiers est déjà installé.
 #   --stack <nom>       ajoute la section de la stack (laravel, symfony, phalcon) ; peut être répété
+#   --ui <mode>         interface de l'appli : web, native, hybrid ou webview (NativePHP Mobile) ; sans cette option, détectée
 #   --no-stack          désactive la détection de stack (sans --stack, elle est détectée puis confirmée)
 #   -y, --yes           ne pose aucune question (stack détectée acceptée)
 #   Projet par défaut : le dossier courant.
@@ -22,13 +23,15 @@ set -euo pipefail
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TEMPLATES="$(dirname "$SRC")"
 
-HARNESS=""; STACKS=(); YES=0; NO_STACK=0; POS=()
+HARNESS=""; STACKS=(); YES=0; NO_STACK=0; POS=(); UI_FORCE=""; UI=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     -h|--help) awk 'NR == 1 { next } /^#/ { sub(/^# ?/, ""); print; next } { exit }' "${BASH_SOURCE[0]}"; exit 0 ;;
     --harness=*) HARNESS="${HARNESS:+$HARNESS,}${1#--harness=}"; shift ;;
     --stack) STACKS+=("${2:?--stack attend un nom}"); shift 2 ;;
     --stack=*) STACKS+=("${1#--stack=}"); shift ;;
+    --ui) UI_FORCE="${2:?--ui attend un mode}"; shift 2 ;;
+    --ui=*) UI_FORCE="${1#--ui=}"; shift ;;
     --no-stack) NO_STACK=1; shift ;;
     -y|--yes) YES=1; shift ;;
     -*) echo "Option inconnue: $1" >&2; exit 1 ;;
@@ -103,6 +106,26 @@ if [[ ${#STACKS[@]} -eq 0 && $NO_STACK -eq 0 ]]; then
     echo "Aucune stack reconnue (Laravel, Symfony, Phalcon) : règles de base seulement. Forcer avec --stack <nom>."
   fi
 fi
+# Interface de la stack Laravel : web, ou NativePHP Mobile en natif, hybride ou WebView (détectée, confirmée, ou forcée par --ui).
+norm_ui() {
+  case "$1" in
+    web) echo web ;; native|nativephp|natif) echo nativephp ;;
+    hybrid|hybride|nativephp-hybrid) echo nativephp-hybrid ;; webview|nativephp-webview) echo nativephp-webview ;;
+    *) return 1 ;;
+  esac
+}
+if [[ " ${STACKS[*]-} " == *" laravel "* ]]; then
+  if [[ -n "$UI_FORCE" ]]; then
+    UI="$(norm_ui "$UI_FORCE")" || { echo "Option inconnue: --ui=$UI_FORCE (web, native, hybrid, webview)" >&2; exit 1; }
+  else
+    UI="$(detect_ui "$DEST" laravel)"
+    if [[ "$UI" != web && $YES -eq 0 && -t 0 ]]; then
+      echo "NativePHP Mobile détecté, interface : $UI"
+      read -r -p "Interface [native / hybrid / webview] (Entrée = détectée) : " answer
+      [[ -z "$answer" ]] || UI="$(norm_ui "$answer")" || { echo "Réponse inconnue: $answer" >&2; exit 1; }
+    fi
+  fi
+fi
 for st in "${STACKS[@]+"${STACKS[@]}"}"; do
   [[ -f "$TEMPLATES/$st/AGENTS.md" ]] || { echo "Stack inconnue: $st" >&2; exit 1; }
 done
@@ -118,8 +141,15 @@ append_stack() {
     echo "skip  section $st dans AGENTS.md (déjà présente)"
     return
   fi
-  { printf '\n<!-- bootia:%s -->\n' "$st"; cat "$TEMPLATES/$st/AGENTS.md"; printf '<!-- /bootia:%s -->\n' "$st"; } >> "$f"
-  echo "write section $st dans AGENTS.md"
+  # Variante d'interface (templates/<stack>/ui/<nom>.md) : web ou nativephp pour Laravel.
+  local ui="" ui_file=""
+  if [[ -d "$TEMPLATES/$st/ui" ]]; then ui="${UI:-web}"; ui_file="$TEMPLATES/$st/ui/$ui.md"; fi
+  {
+    printf '\n<!-- bootia:%s -->\n' "$st"; cat "$TEMPLATES/$st/AGENTS.md"
+    [[ -f "$ui_file" ]] && cat "$ui_file"
+    printf '<!-- /bootia:%s -->\n' "$st"
+  } >> "$f"
+  echo "write section $st dans AGENTS.md${ui:+ (interface : $ui)}"
 }
 
 # Consigne « .bootia/local/ » dans un AGENTS.md déjà présent (jamais écrasé) : ajoutée une seule fois, entre marqueurs.
@@ -141,6 +171,23 @@ copy_skills() {
     cp -r "$s" "$DEST/$dir/$name"
     echo "write $dir/$name/"
   done
+}
+
+# Retire d'une skill de stack la référence qui ne concerne pas le projet (ligne du SKILL.md comprise).
+drop_ref() {
+  rm -f "$1/references/$2.md"
+  [[ -f "$1/SKILL.md" ]] || return 0
+  grep -v "references/$2\.md" "$1/SKILL.md" > "$1/SKILL.md.tmp" || true
+  mv "$1/SKILL.md.tmp" "$1/SKILL.md"
+  echo "skip  $2 ($(basename "$1") : paquet absent du projet)"
+}
+# Sans composer.json (stack forcée sur un dossier vide), tout est gardé.
+prune_stack_skills() {
+  local s="$DEST/$2/laravel"
+  [[ "$1" == laravel && -d "$s" && -f "$DEST/composer.json" ]] || return 0
+  has_pkg "$DEST" livewire/livewire || has_pkg "$DEST" filament/filament || drop_ref "$s" filament-livewire
+  has_pkg "$DEST" nativephp/mobile || drop_ref "$s" nativephp
+  return 0
 }
 
 # Dossiers de skills, sans doublon : .agents/skills/ est lu par Codex, Vibe, OpenCode (et Cursor) ;
@@ -171,7 +218,7 @@ for dir in "${DIRS[@]}"; do
   mkdir -p "$DEST/$dir"
   copy_skills "$SRC/skills" "$dir"
   for st in "${STACKS[@]+"${STACKS[@]}"}"; do
-    [[ -d "$TEMPLATES/$st/skills" ]] && copy_skills "$TEMPLATES/$st/skills" "$dir"
+    if [[ -d "$TEMPLATES/$st/skills" ]]; then copy_skills "$TEMPLATES/$st/skills" "$dir"; prune_stack_skills "$st" "$dir"; fi
   done
 done
 

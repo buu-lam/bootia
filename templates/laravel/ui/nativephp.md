@@ -1,0 +1,4 @@
+- **NativePHP Mobile** : écrans 100 % natifs. Ni WebView, ni Blade web, ni Livewire, ni Filament, ni Inertia : ne pas les ajouter, ni leurs conventions. Un écran = une classe `NativeComponent` (`php artisan native:make`), une vue EDGE dans `resources/views/native/`, une route `Route::native()` dans `routes/mobile.php`.
+- Avant de toucher à un écran, activer la skill `nativephp-mobile` (livrée par le paquet, installée par `php artisan boost:update`) ; sinon lire la référence `nativephp` de la skill `laravel`.
+- Tests d'écran : `Native\Mobile\Testing\Native::test()`, sans appareil. Il vérifie l'arbre envoyé au téléphone, pas le rendu : toute modification d'écran se termine par une vérification sur Jump ou émulateur, sinon elle est signalée comme point ouvert.
+- Styles EDGE : classes Tailwind connues de `vendor/nativephp/mobile/src/Edge/TailwindParser.php` seulement (les autres sont ignorées sans erreur) ; couleurs via les jetons du thème (`config/native-ui.php`).

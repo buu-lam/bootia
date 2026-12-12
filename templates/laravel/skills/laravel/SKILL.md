@@ -1,6 +1,6 @@
 ---
 name: laravel
-description: Développe dans un projet Laravel 8 à 13, avec ou sans Filament et Livewire (Eloquent, migrations, Form Requests, policies, Resources Filament, artisan, tests). Utiliser pour toute feature, CRUD, écran admin ou correction dans un projet qui contient `artisan`.
+description: Développe dans un projet Laravel 8 à 13, avec ou sans Filament, Livewire ou NativePHP Mobile (Eloquent, migrations, Form Requests, policies, Resources Filament, artisan, tests). Utiliser pour toute feature, CRUD, écran admin ou correction dans un projet qui contient `artisan`.
 ---
 
 # Laravel
@@ -8,7 +8,7 @@ description: Développe dans un projet Laravel 8 à 13, avec ou sans Filament et
 ## 1. Situer la version
 
 ```bash
-composer show laravel/framework filament/filament livewire/livewire pestphp/pest phpunit/phpunit 2>/dev/null | grep -E '^(name|versions)'
+composer show laravel/framework filament/filament livewire/livewire nativephp/mobile pestphp/pest phpunit/phpunit 2>/dev/null | grep -E '^(name|versions)'
 php -v | head -1
 ```
 
@@ -16,6 +16,7 @@ Puis lire **seulement** la section utile de :
 
 - [references/laravel-versions.md](references/laravel-versions.md) : structure, routing, casts, middleware selon 8 → 13.
 - [references/filament-livewire.md](references/filament-livewire.md) : si Filament ou Livewire est installé.
+- [references/nativephp.md](references/nativephp.md) : si `nativephp/mobile` est installé (écrans natifs, ni Blade ni Livewire).
 - [references/tests.md](references/tests.md) : avant d'écrire un test.
 
 Si Laravel Boost est installé (`laravel/boost`), utiliser sa recherche de doc : elle interroge la doc de la version installée.
@@ -31,7 +32,7 @@ Si Laravel Boost est installé (`laravel/boost`), utiliser sa recherche de doc :
 1. Migration + model (relations, casts, `$fillable`).
 2. Policy si l'accès est restreint.
 3. Form Request ou validation de la Resource.
-4. Controller, composant Livewire ou Resource Filament, dans le panel cible.
+4. Controller, composant Livewire, Resource Filament (panel cible) ou écran `NativeComponent`, selon le projet.
 5. Test : chemin heureux + un cas 403, 404 ou 422.
 6. `test-retroaction` → `refactor-retroaction` → PHPStan sur les fichiers touchés → Codeception si HTTP ou UI a changé.
 

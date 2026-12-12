@@ -1,0 +1,7 @@
+{
+  "require": {
+    "laravel/framework": "^13.0",
+    "nativephp/mobile": "^4.0",
+    "nativephp/mobile-ui": "^0.10"
+  }
+}

@@ -23,3 +23,7 @@
 
 - `RefreshDatabase` ou `LazilyRefreshDatabase` seulement si le repo le fait.
 - Factories : `Model::factory()->create()` (8 et +).
+
+## NativePHP Mobile
+
+- `Native\Mobile\Testing\Native::test(Ecran::class)` pour un écran, pas de test HTTP ni Livewire. Détails : [nativephp.md](nativephp.md).

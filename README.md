@@ -35,7 +35,7 @@ templates/user/
     ├── test-retroaction/      # après un run de tests
     └── refactor-retroaction/  # après un diff (SOLID, anti-patterns)
 
-templates/laravel/             # Laravel 8 → 13, Filament v2 → v5, Livewire 2 → 4
+templates/laravel/             # Laravel 8 → 13, Filament v2 → v5, Livewire 2 → 4, NativePHP Mobile v4
 templates/symfony/             # Symfony 5.4 → 8.x, Doctrine ORM 2 → 3
 templates/phalcon/             # Phalcon 3.4 → 6 (extension C ou paquet Composer)
 ├── AGENTS.md                  # section ajoutée au AGENTS.md du projet

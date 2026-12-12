@@ -1,0 +1,3 @@
+- **NativePHP Mobile en mode WebView** (v3, ou v4 sans écran natif) : l'appli est une appli web Laravel (Blade, Livewire, Alpine, Tailwind du projet) affichée dans une WebView, avec les API de l'appareil du paquet. Suivre les conventions web du projet. Pas d'écran `NativeComponent` sans demande.
+- Les fonctions de l'appareil (caméra, géolocalisation, notifications, biométrie) ne se testent pas en automatique : les isoler derrière une classe remplaçable dans les tests. Toute modification d'interface se termine par une vérification sur Jump ou émulateur, sinon elle est signalée comme point ouvert.
+- Passer au natif n'est pas à faire sans demande. Si elle est faite, le paquet livre la skill `nativephp-webview-to-native`.

@@ -18,6 +18,33 @@ json_has() {
   [[ -f "$1/composer.json" ]] && grep -q "\"$2\"" "$1/composer.json"
 }
 
+# Paquet installé : déclaré dans composer.json ou présent dans composer.lock.
+has_pkg() {
+  json_has "$1" "$2" || [[ -n "$(lock_version "$1" "$2")" ]]
+}
+
+# detect_ui <projet> <stack> → web | nativephp | nativephp-hybrid | nativephp-webview
+#   nativephp         v4 avec écrans natifs (NativeComponent, EDGE), sans web
+#   nativephp-hybrid  écrans natifs + écrans web (Livewire, Inertia, élément native:web-view)
+#   nativephp-webview v3, ou v4 sans écran natif mais avec une interface web : appli web dans une WebView
+# NativePHP Desktop reste "web" : son interface est du Blade/Livewire.
+detect_ui() {
+  local d="$1" v native=0 web=0
+  if [[ "$2" != laravel ]] || ! has_pkg "$d" nativephp/mobile; then echo web; return; fi
+  v="$(lock_version "$d" nativephp/mobile)"; v="${v%%.*}"
+  if [[ -z "$v" && -f "$d/composer.json" ]]; then
+    v="$(grep -o '"nativephp/mobile"[^,}]*' "$d/composer.json" | grep -o '[0-9]\+' | head -1)"
+  fi
+  if has_pkg "$d" nativephp/mobile-ui || [[ -d "$d/app/NativeComponents" || -f "$d/routes/mobile.php" ]]; then native=1; fi
+  if has_pkg "$d" livewire/livewire || has_pkg "$d" inertiajs/inertia-laravel \
+     || grep -rqs "native:web-view" "$d/resources/views" 2>/dev/null; then web=1; fi
+  if (( ${v:-4} < 4 )); then echo nativephp-webview
+  elif (( native && web )); then echo nativephp-hybrid
+  elif (( web )); then echo nativephp-webview
+  else echo nativephp
+  fi
+}
+
 detect_stack() {
   local d="$1"
   if [[ -f "$d/artisan" ]] || json_has "$d" laravel/framework; then
@@ -33,7 +60,7 @@ detect_stack() {
 describe_stack() {
   local d="$1" st="$2" out="" v p label
   case "$st" in
-    laravel) set -- "laravel/framework:Laravel" "filament/filament:Filament" "livewire/livewire:Livewire" "pestphp/pest:Pest" "phpunit/phpunit:PHPUnit" "laravel/boost:Boost" ;;
+    laravel) set -- "laravel/framework:Laravel" "filament/filament:Filament" "livewire/livewire:Livewire" "inertiajs/inertia-laravel:Inertia" "nativephp/mobile:NativePHP Mobile" "nativephp/desktop:NativePHP Desktop" "pestphp/pest:Pest" "phpunit/phpunit:PHPUnit" "laravel/boost:Boost" ;;
     symfony) set -- "symfony/framework-bundle:Symfony" "doctrine/orm:Doctrine ORM" "phpunit/phpunit:PHPUnit" "codeception/codeception:Codeception" "symfony/ai-mate:Mate" ;;
     phalcon) set -- "phalcon/phalcon:Phalcon" "phalcon/ide-stubs:ide-stubs" "phpunit/phpunit:PHPUnit" "codeception/codeception:Codeception" ;;
     *) return 0 ;;

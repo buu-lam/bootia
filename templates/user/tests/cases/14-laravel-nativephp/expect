@@ -1,0 +1,9 @@
+# laravel + nativephp/mobile : section native, référence NativePHP, sans Filament/Livewire
++ AGENTS.md
+= AGENTS.md NativePHP Mobile
+= AGENTS.md Native::test
++ .claude/skills/laravel/SKILL.md
++ .claude/skills/laravel/references/nativephp.md
++ .claude/skills/laravel/references/tests.md
+- .claude/skills/laravel/references/filament-livewire.md
+~ interface : nativephp

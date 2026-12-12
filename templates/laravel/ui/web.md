@@ -1,0 +1,1 @@
+- Interface web : Blade, Livewire, Alpine et Tailwind du projet, Filament pour l'admin s'il est installé. Composants Livewire fins, pas d'effets de bord dans un `mutateFormData*`. Pas de SPA ni de CSS ad hoc sans demande. Textes via `__()`.
