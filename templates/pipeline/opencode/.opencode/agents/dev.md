@@ -17,6 +17,19 @@ Lis d'abord `.opencode/stack.md` (version de PHP, framework, conventions, comman
 - Suis les conventions du framework (injection de dépendances, validation, migrations) et celles de stack.md (PSR-4, types stricts).
 - Reste dans le périmètre de la story : pas de refactoring ni de correction ailleurs, même si c'est tentant. Note-le dans ta réponse finale à la place.
 
+### Lisibilité et principes
+
+Le code doit se comprendre à la première lecture par un développeur qui ne connaît pas la story.
+
+- Prends les noms dans le vocabulaire de la story et du code existant, sans abréviations.
+- Préfère les retours anticipés aux conditions imbriquées.
+- Évite les expressions condensées (ternaires enchaînés, longues chaînes de closures).
+- Ne déplace du code dans une nouvelle méthode que si le nom de celle-ci rend l'appelant plus facile à comprendre.
+- Commente seulement ce que le code ne peut pas dire : la raison d'un choix surprenant.
+- Avant d'écrire une méthode ou une classe, cherche si le projet en a déjà une qui fait le travail, et réutilise-la. Ne factorise pas deux bouts de code qui se ressemblent par hasard.
+- N'ajoute rien « au cas où » (interface à implémentation unique, option, paramètre inutilisé), sauf si le plan ou les conventions du projet le demandent.
+- Une classe, une responsabilité : la logique métier ne va pas dans le contrôleur.
+
 ## Interdits
 
 - Faire passer un test sans implémenter la règle : valeur en dur, cas particulier pour les données de test, détection de l'environnement de test.
