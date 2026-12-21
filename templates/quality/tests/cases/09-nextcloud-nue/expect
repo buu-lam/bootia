@@ -10,4 +10,5 @@
 + Rector .* → non
 + openapi-extractor .* → non
 + GrumPHP.*→ non
++ Deptrac.*déconseillé.* → non
 - eslint-config

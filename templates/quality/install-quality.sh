@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Détecte le framework et les outils qualité d'un projet PHP, puis propose d'installer ce qui manque :
 # socle de la stack (PHPStan, stubs), runner de tests (PHPUnit, Pest, Codeception),
-# Psalm (analyse taint : failles de sécurité), PHP-CS-Fixer, PHPMD, Rector, Infection, GrumPHP (hook pre-commit)
-# et le binaire Cribelo.
+# Psalm (analyse taint : failles de sécurité), PHP-CS-Fixer, PHPMD, Rector, Infection, GrumPHP (hook pre-commit),
+# Deptrac en option (dépendances entre couches, tâche ajoutée à grumphp.yml) et le binaire Cribelo.
 # Usage : install-quality.sh [--check | --plan | --yes] [projet]   (défaut : dossier courant)
 #   --check  inventaire seulement, rien n'est installé
 #   --plan   inventaire + questions avec leur réponse par défaut, rien n'est installé (tests/run.sh)
@@ -151,6 +151,9 @@ inventory() {
   cfg="$(first_file infection.json5 infection.json infection.json.dist infection.json5.dist)"
   if composer_json_has infection/infection; then row ok Infection "${cfg:-sans config}"; else row manque Infection; fi
 
+  cfg="$(first_file deptrac.yaml deptrac.yml deptrac.yaml.dist)"
+  if composer_json_has deptrac/deptrac; then row ok Deptrac "${cfg:-sans config}"; else row manque Deptrac "(dépendances entre couches)"; fi
+
   cfg="$(first_file grumphp.yml grumphp.yaml grumphp.yml.dist grumphp.yaml.dist grumphp.dist.yml)"
   if has_any phpro/grumphp phpro/grumphp-shim; then row ok GrumPHP "${cfg:-sans config}"
   elif [[ -n "$(equivalent EQUIV_HOOKS)" ]]; then row "≈" GrumPHP "absent, mais hooks git déjà gérés par : $(equivalent EQUIV_HOOKS)"
@@ -172,7 +175,7 @@ inventory
 log
 log "Installation (Entrée = choix par défaut) :"
 
-DO_SOCLE=0; DO_PSALM=0; DO_RUNNER=""; DO_CS=0; DO_MD=0; DO_RECTOR=0; DO_INF=0; DO_GRUMPHP=0; DO_CRIBELO=0
+DO_SOCLE=0; DO_PSALM=0; DO_RUNNER=""; DO_CS=0; DO_MD=0; DO_RECTOR=0; DO_INF=0; DO_DEPTRAC=0; DO_GRUMPHP=0; DO_CRIBELO=0
 
 # Socle de la stack : PHPStan + extensions, stubs Phalcon (script de la stack). Boost/Mate : entrée « ai ».
 if [[ -n "$STACK" ]]; then
@@ -234,6 +237,9 @@ if ! composer_json_has infection/infection; then
   else
     ask "Infection (tests de mutation, utilisé par /story) ?" O && DO_INF=1
   fi
+fi
+if ! composer_json_has deptrac/deptrac; then
+  ask "Deptrac (dépendances entre couches : Domain, Application, Infrastructure ; règles dans deptrac.yaml) ?" N && DO_DEPTRAC=1
 fi
 if ! has_any phpro/grumphp phpro/grumphp-shim; then
   eq="$(equivalent EQUIV_HOOKS)"
@@ -386,6 +392,12 @@ EOF
   fi
 fi
 
+# Deptrac : installé et configuré avant GrumPHP, dont la tâche est ajoutée plus bas.
+if [[ $DO_DEPTRAC -eq 1 ]]; then
+  try_require_dev deptrac/deptrac || true
+  need_dirs deptrac.yaml && deptrac_write_config "${CODE_DIRS[@]}"
+fi
+
 # GrumPHP en dernier : sa config liste les outils présents. Elle est écrite avant le require,
 # sinon le plugin Composer en génère une par défaut.
 if [[ $DO_GRUMPHP -eq 1 ]]; then
@@ -431,6 +443,14 @@ if [[ $DO_GRUMPHP -eq 1 ]]; then
     else
       log "warn  pas de dépôt git : hook non installé (vendor/bin/grumphp git:init plus tard)"
     fi
+  fi
+fi
+
+if [[ $DO_DEPTRAC -eq 1 ]]; then
+  if [[ -n "$(first_file grumphp.yml grumphp.yaml grumphp.yml.dist grumphp.yaml.dist grumphp.dist.yml)" ]]; then
+    grumphp_add_deptrac || true
+  else
+    log "todo  GrumPHP absent : quand il sera installé, ajouter la tâche deptrac à grumphp.yml (voir deptrac.yaml)"
   fi
 fi
 

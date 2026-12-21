@@ -153,6 +153,80 @@ try_require_dev() {
   fi
 }
 
+# --- Deptrac (dépendances entre couches) --------------------------------------
+# deptrac_write_config <dossier de code>... : deptrac.yaml de base, couches hexagonales
+# (Domain, Application, Infrastructure). Jamais écrasé. Les couches visent tout dossier nommé
+# Domain/Application/Infrastructure : à régler selon la structure du projet.
+deptrac_write_config() {
+  local d paths=""
+  if [[ -n "$(first_file deptrac.yaml deptrac.yml deptrac.yaml.dist)" ]]; then
+    log "skip  deptrac.yaml (déjà présent)"; return 0
+  fi
+  for d in "$@"; do paths+="
+        - ./$d"; done
+  cat > deptrac.yaml <<EOF
+# Règles de dépendances entre couches (architecture hexagonale). À ajuster selon le projet.
+deptrac:
+    paths:${paths}
+    layers:
+        - name: Domain
+          collectors:
+              - type: directory
+                value: '.*/Domain/.*'
+        - name: Application
+          collectors:
+              - type: directory
+                value: '.*/Application/.*'
+        - name: Infrastructure
+          collectors:
+              - type: directory
+                value: '.*/Infrastructure/.*'
+    ruleset:
+        Domain: []
+        Application: [Domain]
+        Infrastructure: [Domain, Application]
+EOF
+  log "write deptrac.yaml"
+}
+
+# grumphp_add_deptrac [grumphp.yml] : ajoute la tâche deptrac (shell, comme Pint) dans la section tasks.
+# Fichier déjà éditable ; si la structure n'est pas reconnue, affiche le bloc à coller à la main.
+grumphp_add_deptrac() {
+  local f="${1:-$(first_file grumphp.yml grumphp.yaml grumphp.yml.dist grumphp.yaml.dist grumphp.dist.yml)}"
+  local cmd="['-c', 'vendor/bin/deptrac analyse --no-progress']" mode tmp
+  [[ -n "$f" ]] || { log "todo  grumphp.yml absent : ajouter la tâche deptrac à la main"; return 1; }
+  if grep -q 'deptrac analyse' "$f"; then log "skip  deptrac dans $f (déjà présent)"; return 0; fi
+  if ! grep -Eq '^[[:space:]]*tasks:[[:space:]]*$' "$f"; then
+    log "warn  $f : pas de section « tasks: » en bloc. Ajouter à la main sous tasks: :"
+    log "        shell:"; log "            scripts:"; log "                - $cmd"
+    return 1
+  fi
+  if grep -Eq '^[[:space:]]*shell:' "$f"; then mode=scripts; else mode=tasks; fi
+  tmp="$f.tmp.$$"
+  # Insère dans la liste scripts du bloc shell existant, ou crée le bloc shell juste sous tasks:.
+  awk -v cmd="$cmd" -v mode="$mode" '
+    function ind(s) { match(s, /^ */); return RLENGTH }
+    function sp(n,  s) { s = ""; while (n-- > 0) s = s " "; return s }
+    /^[ ]*tasks:[ ]*$/ && !t {
+      t = 1; tind = ind($0); print
+      if (mode == "tasks") {
+        print sp(tind + 4) "shell:"; print sp(tind + 8) "scripts:"
+        print sp(tind + 12) "- " cmd; done = 1
+      }
+      next
+    }
+    t && !sh && /^[ ]*shell:[ ]*$/ && ind($0) > tind { sh = 1; sind = ind($0); inshell = 1; print; next }
+    inshell && /^[ ]*scripts:[ ]*$/ && ind($0) > sind {
+      print; print sp(ind($0) + 4) "- " cmd; done = 1; inshell = 0; next
+    }
+    inshell && /[^ ]/ && ind($0) <= sind { inshell = 0 }
+    { print }
+    END { if (!done) exit 3 }
+  ' "$f" > "$tmp" || { rm -f "$tmp"; log "warn  $f : structure non reconnue. Ajouter à la main sous tasks: shell → scripts → - $cmd"; return 1; }
+  mv "$tmp" "$f"
+  log "ok    tâche deptrac ajoutée à $f"
+}
+
 # Version majeure installée d'un paquet (composer.lock), vide si absent.
 installed_major() {
   [[ -f composer.lock ]] || return 0

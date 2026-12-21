@@ -106,6 +106,7 @@ inventory() {
   line openapi-extractor nextcloud/openapi-extractor
   line Infection infection/infection "" "(not Nextcloud standard)"
   line GrumPHP phpro/grumphp "" "(not Nextcloud standard)"
+  line Deptrac deptrac/deptrac "$(first_file deptrac.yaml deptrac.yml deptrac.yaml.dist)" "(déconseillé sur Nextcloud)"
 
   if [[ -f package.json ]]; then
     log
@@ -138,7 +139,7 @@ log
 log "Installation (Entrée = choix par défaut) :"
 
 DO_OCP=0; DO_CS=0; DO_PSALM=0; DO_UNIT=0; DO_STAN=0; DO_MD=0; DO_RECTOR=0; DO_OPENAPI=0
-DO_INF=0; DO_GRUMPHP=0; DO_ESLINT=0; DO_STYLELINT=0; DO_PLAYWRIGHT=0
+DO_INF=0; DO_GRUMPHP=0; DO_DEPTRAC=0; DO_ESLINT=0; DO_STYLELINT=0; DO_PLAYWRIGHT=0
 
 has nextcloud/ocp || { ask "nextcloud/ocp dev-stable$NC_MIN (API publique OCP) ?" O && DO_OCP=1; }
 has nextcloud/coding-standard || { ask "nextcloud/coding-standard (PHP-CS-Fixer) ?" O && DO_CS=1; }
@@ -153,6 +154,7 @@ if ! has nextcloud/openapi-extractor; then
 fi
 has infection/infection || { ask "Infection (not Nextcloud standard) ?" N && DO_INF=1; }
 has phpro/grumphp || { ask "GrumPHP, hook pre-commit (not Nextcloud standard) ?" N && DO_GRUMPHP=1; }
+has deptrac/deptrac || { ask "Deptrac, dépendances entre couches (déconseillé sur Nextcloud : couches hexagonales peu adaptées à une app) ?" N && DO_DEPTRAC=1; }
 if [[ -f package.json ]]; then
   npm_has @nextcloud/eslint-config || { ask "@nextcloud/eslint-config ?" O && DO_ESLINT=1; }
   npm_has @nextcloud/stylelint-config || { ask "@nextcloud/stylelint-config ?" O && DO_STYLELINT=1; }
@@ -428,6 +430,13 @@ if [[ $DO_GRUMPHP -eq 1 ]]; then
   fi
   allow_plugin phpro/grumphp
   try_require_dev phpro/grumphp || true
+fi
+
+if [[ $DO_DEPTRAC -eq 1 ]]; then
+  try_require_dev deptrac/deptrac || true
+  if [[ -d lib ]]; then deptrac_write_config lib; else log "warn  pas de dossier lib/ : deptrac.yaml non écrit"; fi
+  if [[ -n "$(first_file grumphp.yml grumphp.yml.dist)" ]]; then grumphp_add_deptrac || true
+  else log "todo  GrumPHP absent : quand il sera installé, ajouter la tâche deptrac à grumphp.yml"; fi
 fi
 
 if [[ -f package.json ]] && (( DO_ESLINT + DO_STYLELINT + DO_PLAYWRIGHT )); then

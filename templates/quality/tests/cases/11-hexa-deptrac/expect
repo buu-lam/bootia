@@ -1,0 +1,4 @@
+# Projet en couches (src/Domain) : Deptrac proposé, non par défaut, jamais imposé
++ ^  manque +Deptrac
++ Deptrac .* → non
+- Deptrac .* → oui
