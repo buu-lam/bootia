@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Détecte le framework et les outils qualité d'un projet PHP, puis propose d'installer ce qui manque :
-# socle de la stack (PHPStan, Boost/Mate, stubs), runner de tests (PHPUnit, Pest, Codeception),
+# socle de la stack (PHPStan, stubs), runner de tests (PHPUnit, Pest, Codeception),
 # Psalm (analyse taint : failles de sécurité), PHP-CS-Fixer, PHPMD, Rector, Infection, GrumPHP (hook pre-commit)
 # et le binaire Cribelo.
 # Usage : install-quality.sh [--check | --plan | --yes] [projet]   (défaut : dossier courant)
@@ -27,6 +27,13 @@ for a in "$@"; do
     *) TARGET="$a" ;;
   esac
 done
+
+# Apps Nextcloud : outils isolés dans vendor-bin/ et inventaire propre, tout est dans leur script.
+if [[ "$(detect_stack "${TARGET:-$PWD}")" == nextcloud ]]; then
+  args=()
+  case "$MODE" in check) args=(--check) ;; plan) args=(--plan) ;; yes) args=(--yes) ;; esac
+  exec bash "$TEMPLATES/nextcloud/install-quality.sh" "${args[@]+"${args[@]}"}" "${TARGET:-$PWD}"
+fi
 
 quality_enter "${TARGET:-$PWD}"
 
@@ -167,12 +174,12 @@ log "Installation (Entrée = choix par défaut) :"
 
 DO_SOCLE=0; DO_PSALM=0; DO_RUNNER=""; DO_CS=0; DO_MD=0; DO_RECTOR=0; DO_INF=0; DO_GRUMPHP=0; DO_CRIBELO=0
 
-# Socle de la stack : PHPStan + extensions, Boost/Mate, stubs Phalcon (script de la stack).
+# Socle de la stack : PHPStan + extensions, stubs Phalcon (script de la stack). Boost/Mate : entrée « ai ».
 if [[ -n "$STACK" ]]; then
   def=O; composer_json_has phpstan/phpstan && def=N
   case "$STACK" in
-    laravel) what="PHPStan + Larastan, Pint, Laravel Boost" ;;
-    symfony) what="PHPStan + extensions symfony/doctrine/phpunit, Symfony AI Mate" ;;
+    laravel) what="PHPStan + Larastan, Pint" ;;
+    symfony) what="PHPStan + extensions symfony/doctrine/phpunit" ;;
     phalcon) what="PHPStan, stubs Phalcon" ;;
   esac
   ask "Socle $STACK ($what) ?" "$def" && DO_SOCLE=1

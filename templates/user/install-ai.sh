@@ -10,7 +10,7 @@
 #   « agents » = ancien nom de la cible .agents/skills/ (comme codex).
 #   Dossier partagé = copie unique : .agents/skills/ est lu aussi par Vibe et OpenCode (et OpenCode lit .claude/skills/),
 #   donc vibe et opencode ne créent pas leur propre dossier si un de ces dossiers est déjà installé.
-#   --stack <nom>       ajoute la section de la stack (laravel, symfony, phalcon) ; peut être répété
+#   --stack <nom>       ajoute la section de la stack (laravel, symfony, phalcon, nextcloud) ; peut être répété
 #   --ui <mode>         interface de l'appli : web, native, hybrid ou webview (NativePHP Mobile) ; sans cette option, détectée
 #   --no-stack          désactive la détection de stack (sans --stack, elle est détectée puis confirmée)
 #   -y, --yes           ne pose aucune question (stack détectée acceptée)
@@ -103,7 +103,7 @@ if [[ ${#STACKS[@]} -eq 0 && $NO_STACK -eq 0 ]]; then
     fi
     [[ "$answer" =~ ^[nN] ]] || STACKS=("$detected")
   else
-    echo "Aucune stack reconnue (Laravel, Symfony, Phalcon) : règles de base seulement. Forcer avec --stack <nom>."
+    echo "Aucune stack reconnue (Laravel, Symfony, Phalcon, Nextcloud) : règles de base seulement. Forcer avec --stack <nom>."
   fi
 fi
 # Interface de la stack Laravel : web, ou NativePHP Mobile en natif, hybride ou WebView (détectée, confirmée, ou forcée par --ui).
@@ -183,6 +183,10 @@ drop_ref() {
 }
 # Sans composer.json (stack forcée sur un dossier vide), tout est gardé.
 prune_stack_skills() {
+  local n="$DEST/$2/nextcloud"
+  if [[ "$1" == nextcloud && -d "$n" && -f "$DEST/appinfo/info.xml" && ! -f "$DEST/package.json" ]]; then
+    drop_ref "$n" frontend
+  fi
   local s="$DEST/$2/laravel"
   [[ "$1" == laravel && -d "$s" && -f "$DEST/composer.json" ]] || return 0
   has_pkg "$DEST" livewire/livewire || has_pkg "$DEST" filament/filament || drop_ref "$s" filament-livewire
@@ -220,6 +224,22 @@ for dir in "${DIRS[@]}"; do
   for st in "${STACKS[@]+"${STACKS[@]}"}"; do
     if [[ -d "$TEMPLATES/$st/skills" ]]; then copy_skills "$TEMPLATES/$st/skills" "$dir"; prune_stack_skills "$st" "$dir"; fi
   done
+done
+
+# Outil IA de la stack (Laravel Boost, Symfony AI Mate) : proposé ici, pas dans l'entrée qualité.
+# Après AGENTS.md et les skills bootia, pour que le bloc de l'outil s'ajoute à nos règles. Un échec n'est pas bloquant.
+for st in "${STACKS[@]+"${STACKS[@]}"}"; do
+  tool="$TEMPLATES/$st/install-ai-tool.sh"
+  [[ -f "$tool" ]] || continue
+  case "$st" in laravel) label="Laravel Boost" ;; symfony) label="Symfony AI Mate" ;; *) label="l'outil IA $st" ;; esac
+  answer=o
+  if [[ $YES -eq 0 && -t 0 ]]; then
+    read -r -p "Installer $label (outil IA de la stack, via composer) ? [O/n] " answer
+  fi
+  if [[ ! "$answer" =~ ^[nN] ]]; then
+    echo; echo "--- $label ---"
+    bash "$tool" "$DEST" || echo "warn  $label : échec, voir ci-dessus"
+  fi
 done
 
 for st in "${STACKS[@]+"${STACKS[@]}"}"; do

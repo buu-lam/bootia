@@ -1,0 +1,13 @@
+# App Nextcloud sans composer.json ni front : socle app_template, PHPMD proposé avec sa mention
+# + motif : doit apparaître (regex grep -E) ; - motif : ne doit pas apparaître
++ ^Framework : Nextcloud 32 → 35 · app my_app
++ nextcloud/ocp dev-stable32 .* → oui
++ nextcloud/coding-standard .* → oui
++ Psalm .* → oui
++ PHPUnit ~10\.5 \? → oui
++ PHPStan .* → oui
++ PHPMD codesize \+ design \(not Nextcloud standard\) \? → oui
++ Rector .* → non
++ openapi-extractor .* → non
++ GrumPHP.*→ non
+- eslint-config

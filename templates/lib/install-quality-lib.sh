@@ -65,7 +65,8 @@ quality_enter() {
   [[ -d "$dest" ]] || die "Répertoire introuvable: $dest"
   cd "$dest"
   DEST="$(pwd)"
-  [[ -f composer.json ]] || die "composer.json introuvable dans $DEST"
+  # QUALITY_NO_COMPOSER_OK=1 : l'appelant sait créer composer.json (app Nextcloud).
+  [[ -f composer.json || "${QUALITY_NO_COMPOSER_OK:-}" == 1 ]] || die "composer.json introuvable dans $DEST"
   # Windows (Git Bash) : php et composer existent parfois seulement en .bat.
   if ! command -v composer >/dev/null 2>&1 && command -v composer.bat >/dev/null 2>&1; then
     composer() { composer.bat "$@"; }

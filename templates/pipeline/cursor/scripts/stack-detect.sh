@@ -47,12 +47,15 @@ COMPOSER="$(php -r '
 $j = json_decode((string) file_get_contents("composer.json"), true) ?: [];
 echo "req\t", $j["require"]["php"] ?? "", "\n";
 echo "plat\t", $j["config"]["platform"]["php"] ?? "", "\n";
-foreach (["require", "require-dev"] as $s) { foreach ($j[$s] ?? [] as $n => $c) { echo "pkg\t$n\t$c\n"; } }
+foreach (array_merge(["composer.json"], glob("vendor-bin/*/composer.json") ?: []) as $f) {
+  $c2 = json_decode((string) file_get_contents($f), true) ?: [];
+  foreach (["require", "require-dev"] as $s) { foreach ($c2[$s] ?? [] as $n => $c) { echo "pkg\t$n\t$c\n"; } }
+}
 foreach (["autoload" => "prod", "autoload-dev" => "dev"] as $k => $t) {
   foreach ($j[$k]["psr-4"] ?? [] as $ns => $dirs) { foreach ((array) $dirs as $d) { echo "psr4\t$t\t$ns\t$d\n"; } }
 }
-if (is_file("composer.lock")) {
-  $l = json_decode((string) file_get_contents("composer.lock"), true) ?: [];
+foreach (array_merge(glob("composer.lock") ?: [], glob("vendor-bin/*/composer.lock") ?: []) as $f) {
+  $l = json_decode((string) file_get_contents($f), true) ?: [];
   foreach (array_merge($l["packages"] ?? [], $l["packages-dev"] ?? []) as $p) { echo "lock\t", $p["name"], "\t", ltrim($p["version"], "v"), "\n"; }
 }
 ')" || { echo "composer.json illisible." >&2; exit 1; }
@@ -85,7 +88,10 @@ else
 fi
 
 FRAMEWORK=""
-if [[ -f artisan ]] || has_pkg laravel/framework; then FRAMEWORK=laravel; fw="Laravel $(pkg_v laravel/framework)"
+nc_attr() { grep -o "<$1 [^>]*>" appinfo/info.xml 2>/dev/null | head -n 1 | sed -n "s/.*$2=\"\([^\"]*\)\".*/\1/p"; }
+if [[ -f appinfo/info.xml ]] && grep -q '<nextcloud ' appinfo/info.xml; then
+  FRAMEWORK=nextcloud; fw="Nextcloud $(nc_attr nextcloud min-version) → $(nc_attr nextcloud max-version) (app)"
+elif [[ -f artisan ]] || has_pkg laravel/framework; then FRAMEWORK=laravel; fw="Laravel $(pkg_v laravel/framework)"
 elif [[ -f bin/console ]] || has_pkg symfony/framework-bundle; then FRAMEWORK=symfony; fw="Symfony $(pkg_v symfony/framework-bundle)"
 elif has_pkg phalcon/phalcon || has_pkg ext-phalcon; then FRAMEWORK=phalcon; fw="Phalcon $(pkg_v phalcon/phalcon)$(pkg_v ext-phalcon)"
 fi
@@ -99,7 +105,7 @@ if [[ -n "$FRAMEWORK" ]]; then
   done
   set_val "- Framework :" "$(join_by ' · ' "${fw% }" "${extras[@]+"${extras[@]}"}")"
 else
-  ask "Framework : ni Laravel, ni Symfony, ni Phalcon reconnu (artisan, bin/console, composer.json)."
+  ask "Framework : ni Nextcloud, ni Laravel, ni Symfony, ni Phalcon reconnu (appinfo/info.xml, artisan, bin/console, composer.json)."
 fi
 
 # Exécution : un indice de conteneur ne dit pas si les commandes y tournent ; on demande.
@@ -110,14 +116,16 @@ first_file compose.yaml compose.yml docker-compose.yml docker-compose.yaml >/dev
 has_pkg laravel/sail && hints+=("Laravel Sail")
 { [[ -f Caddyfile ]] || grep -qsi frankenphp Dockerfile; } && hints+=("FrankenPHP")
 first_file Procfile app.json CHECKS >/dev/null && hints+=("déploiement Dokku/Heroku (Procfile, app.json)")
-if (( ${#hints[@]} )); then
+if [[ "$FRAMEWORK" == nextcloud ]]; then
+  ask "Exécution : les tests d'une app Nextcloud demandent un serveur, l'app étant dans <serveur>/apps/<id>. En local ou dans un conteneur (nextcloud-docker-dev) ? Préfixer les commandes en conséquence."
+elif (( ${#hints[@]} )); then
   ask "Exécution : indices $(join_by ', ' "${hints[@]}"). Les commandes ci-dessus sont écrites pour une exécution locale : les préfixer (\`docker compose exec app\`, \`ddev exec\`, \`./vendor/bin/sail\`) si le projet tourne dans un conteneur."
 else
   set_val "- Exécution (local, Docker, DDEV, Sail) :" "local (ni conteneur, ni DDEV, ni Sail détecté)"
 fi
 
 # --- Tests ---------------------------------------------------------------------------------
-PHPUNIT_XML="$(first_file phpunit.xml phpunit.xml.dist phpunit.dist.xml || true)"
+PHPUNIT_XML="$(first_file phpunit.xml phpunit.xml.dist phpunit.dist.xml tests/phpunit.xml || true)"
 tf=()
 has_pkg pestphp/pest && tf+=("Pest $(pkg_v pestphp/pest)")
 has_pkg phpunit/phpunit && tf+=("PHPUnit $(pkg_v phpunit/phpunit)")
@@ -141,6 +149,7 @@ elif has_pkg symfony/phpunit-bridge; then
 else
   ask "TEST_CMD : aucun outil de test dans composer.json (PHPUnit ou Pest à installer ?)."
 fi
+[[ "$PHPUNIT_XML" == tests/phpunit.xml && "$TEST_CMD" == vendor/bin/phpunit ]] && TEST_CMD+=" -c tests/phpunit.xml"
 # Rapports de couverture dans la config : la suite lancée par le pipeline s'en passe (plus rapide, sans pilote).
 if [[ "$TEST_CMD" == vendor/bin/* && -n "$PHPUNIT_XML" ]] && grep -q '<report' "$PHPUNIT_XML"; then
   TEST_CMD+=" --no-coverage"
@@ -149,7 +158,7 @@ if [[ -n "$TEST_CMD" ]]; then set_val "TEST_CMD:" "$TEST_CMD"; set_val "TEST_FIL
 
 # Dossier des tests : dossiers des testsuites de PHPUnit, réduits à leur racine commune ; sinon autoload-dev.
 TEST_DIR=""
-if [[ -n "$PHPUNIT_XML" ]]; then
+if [[ -n "$PHPUNIT_XML" && "$PHPUNIT_XML" != tests/phpunit.xml ]]; then
   dirs="$(sed -n '/<testsuites/,/<\/testsuites>/s#.*<directory[^>]*>[[:space:]]*\([^<]*[^<[:space:]]\)[[:space:]]*</directory>.*#\1#p' "$PHPUNIT_XML" \
           | sed 's#^\./##; s#/*$##' | sort -u)"
   [[ -n "$dirs" ]] && TEST_DIR="$(printf '%s\n' "$dirs" | awk -F/ '
@@ -199,7 +208,11 @@ PSALM_BIN=""
 has_pkg vimeo/psalm && PSALM_BIN=vendor/bin/psalm
 has_pkg psalm/phar && PSALM_BIN=vendor/bin/psalm.phar
 static_desc=()
-if has_pkg phpstan/phpstan || has_pkg larastan/larastan || has_pkg nunomaduro/larastan; then
+# Nextcloud : Psalm est l'analyse de référence, PHPStan passe en second (script composer « analyse »).
+NC_PSALM=0
+[[ "$FRAMEWORK" == nextcloud && -n "$PSALM_BIN" && -n "$PSALM_XML" ]] && NC_PSALM=1
+(( NC_PSALM )) && has_pkg phpstan/phpstan && static_desc+=("PHPStan $(lock_v phpstan/phpstan)")
+if (( ! NC_PSALM )) && { has_pkg phpstan/phpstan || has_pkg larastan/larastan || has_pkg nunomaduro/larastan; }; then
   cmd="vendor/bin/phpstan analyse --no-progress"
   mem=""; [[ -n "$TASKS" ]] && mem="$(grumphp_opt phpstan memory_limit)"
   [[ -n "$mem" ]] && cmd+=" --memory-limit=$mem"
@@ -241,9 +254,9 @@ if has_pkg laravel/pint; then
   fmt_name+=("Pint"); fmt_cmd+=("vendor/bin/pint")
   fmt_desc+=("Laravel Pint $(pkg_v laravel/pint)$([[ -f pint.json ]] && echo ' (`pint.json`)' || echo ', preset laravel')")
 fi
-if has_pkg friendsofphp/php-cs-fixer || has_pkg php-cs-fixer/shim; then
+if has_pkg friendsofphp/php-cs-fixer || has_pkg php-cs-fixer/shim || has_pkg nextcloud/coding-standard; then
   fmt_name+=("PHP-CS-Fixer"); fmt_cmd+=("vendor/bin/php-cs-fixer fix")
-  fmt_desc+=("PHP-CS-Fixer $(pkg_v friendsofphp/php-cs-fixer)$(pkg_v php-cs-fixer/shim)${FIXER_CONF:+ (\`$FIXER_CONF\`)}")
+  fmt_desc+=("PHP-CS-Fixer $(pkg_v friendsofphp/php-cs-fixer)$(pkg_v php-cs-fixer/shim)$(has_pkg nextcloud/coding-standard && echo " nextcloud/coding-standard $(pkg_v nextcloud/coding-standard)")${FIXER_CONF:+ (\`$FIXER_CONF\`)}")
 fi
 if has_pkg squizlabs/php_codesniffer; then
   if [[ -n "$PHPCS_XML" ]]; then
@@ -304,7 +317,11 @@ if [[ -n "$GRUMPHP_YML" ]] && { has_pkg phpro/grumphp || has_pkg phpro/grumphp-s
   [[ -z "$TASKS" ]] && ask "QUALITY_CMD : aucune tâche lue dans $GRUMPHP_YML (imports ?) ; liste à vérifier."
   GRUMPHP_NOTE="tâches $(join_by ', ' $TASKS)${dropped[*]+ ; exclues car déjà lancées ailleurs : $(join_by ', ' "${dropped[@]}")}"
 else
-  set_val "QUALITY_CMD:" ""
+  if [[ "$FRAMEWORK" == nextcloud ]] && grep -q '"analyse"' composer.json; then
+    set_val "QUALITY_CMD:" "composer run analyse"
+  else
+    set_val "QUALITY_CMD:" ""
+  fi
   GRUMPHP_NOTE=""
   [[ -n "$GRUMPHP_YML" ]] && ask "QUALITY_CMD : $GRUMPHP_YML présent mais phpro/grumphp absent de composer.json."
 fi

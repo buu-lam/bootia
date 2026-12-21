@@ -38,8 +38,10 @@ templates/user/
 templates/laravel/             # Laravel 8 → 13, Filament v2 → v5, Livewire 2 → 4, NativePHP Mobile v4
 templates/symfony/             # Symfony 5.4 → 8.x, Doctrine ORM 2 → 3
 templates/phalcon/             # Phalcon 3.4 → 6 (extension C ou paquet Composer)
+templates/nextcloud/           # apps Nextcloud 32 → 35 (outils dans vendor-bin/, voir plus bas)
 ├── AGENTS.md                  # section ajoutée au AGENTS.md du projet
-├── install-quality.sh         # PHPStan + extensions, runner de tests, Boost ou Mate
+├── install-quality.sh         # PHPStan + extensions, runner de tests
+├── install-ai-tool.sh         # outil IA de la stack (Laravel Boost, Symfony AI Mate), lancé par l'entrée ai
 └── skills/<stack>/
     ├── SKILL.md               # détecter la version, puis ordre de travail et vérifs
     └── references/            # différences par version, lues seulement si utiles
@@ -86,7 +88,7 @@ templates/quality/install-quality.sh <projet>         # inventaire + installatio
 
 Le chemin du projet est optionnel : sans lui, les scripts travaillent sur le dossier courant (`cd mon-projet && <bootia>/templates/user/install-ai.sh --stack laravel`). Un chemin relatif part du dossier courant.
 
-Sans `--stack`, la stack est détectée (`artisan`, `bin/console`, `composer.json`, `composer.lock`), affichée avec ses versions, puis installée après confirmation. `--yes` saute la question, `--no-stack` désactive la détection.
+Sans `--stack`, la stack est détectée (`appinfo/info.xml`, `artisan`, `bin/console`, `composer.json`, `composer.lock`), affichée avec ses versions, puis installée après confirmation. `--yes` saute la question, `--no-stack` désactive la détection.
 
 `--stack` ajoute la section de la stack à `AGENTS.md` (une seule fois, entre marqueurs `<!-- bootia:<stack> -->`) et installe son skill. Il peut être répété.
 
@@ -116,6 +118,19 @@ Les skills et `AGENTS.md` installés sont gérés par l'installeur : ne pas les 
 Chaque `SKILL.md` et `AGENTS.md` demande de lire ces fichiers s'ils existent ; ils priment en cas de conflit. Pour un `AGENTS.md` déjà présent, la consigne est ajoutée une seule fois entre `<!-- bootia:local -->` et `<!-- /bootia:local -->`.
 
 Après installation, remplir la section « Projet » de `AGENTS.md` (stack, commandes de tests et d'analyse, particularités).
+
+### Apps Nextcloud
+
+```bash
+templates/user/install-ai.sh --stack nextcloud <app>   # règles et skill
+templates/nextcloud/install-quality.sh <app>           # ou templates/quality/install-quality.sh, qui l'appelle
+```
+
+Comme [nextcloud/app_template](https://github.com/nextcloud/app_template) : `nextcloud/ocp` (version `min-version` d'`info.xml`), `nextcloud/coding-standard`, Psalm (types et taint), PHPUnit, outils isolés dans `vendor-bin/` avec `bamarni/composer-bin-plugin` ; Rector et `openapi-extractor` en option ; ESLint, Stylelint et Playwright s'il y a un `package.json`. `composer.json` est créé s'il manque.
+
+Ajoutés par bootia : PHPStan, et **PHPMD** (`codesize` et `design` : complexité, taille, couplage, que Psalm ne mesure pas), qui est **not Nextcloud standard**, comme Infection et GrumPHP (proposés à non).
+
+Écarts avec app_template dans `psalm.xml` : `UnusedClass` et `PossiblyUnusedMethod` sont coupés (faux positifs sur les classes instanciées par Nextcloud). Les tests PHPUnit demandent un serveur, l'app étant dans `<serveur>/apps/<id>` (par exemple avec `nextcloud-docker-dev`, non installé par bootia).
 
 ## Pipeline TDD
 

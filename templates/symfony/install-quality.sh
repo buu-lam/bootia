@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installe PHPStan (+ extensions symfony, doctrine, phpunit) et Symfony AI Mate si la version le permet.
+# Installe PHPStan (+ extensions symfony, doctrine, phpunit). Symfony AI Mate : voir install-ai-tool.sh (entrée « ai »).
 # Usage : install-quality.sh [projet]   (défaut : dossier courant)
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -26,20 +26,5 @@ if [[ -d src ]]; then
   write_phpstan_if_missing src
 fi
 
-# Symfony AI Mate : versions récentes seulement ; un échec n'est pas bloquant.
-if [[ -n "$major" && "$major" -ge 6 ]]; then
-  allow_plugin symfony/ai-mate-composer-plugin
-  if try_require_dev symfony/ai-mate && [[ -x vendor/bin/mate ]]; then
-    if vendor/bin/mate init --no-interaction && composer dump-autoload --no-interaction && vendor/bin/mate discover; then
-      log "ok    mate init / discover"
-    else
-      log "warn  mate a échoué, lancer : vendor/bin/mate init && composer dump-autoload && vendor/bin/mate discover"
-    fi
-  fi
-else
-  log "skip  symfony/ai-mate (Symfony ${major:-?})"
-fi
-
 log
 log "Fini. Pour que phpstan-symfony voie le container : bin/console cache:warmup --env=dev, puis containerXmlPath dans phpstan.neon."
-log "Mate peut avoir écrit un bloc dans AGENTS.md : le garder avec les règles bootia."

@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<info>
+  <id>my_app</id>
+  <namespace>MyApp</namespace>
+  <dependencies>
+    <php min-version="8.1"/>
+    <nextcloud min-version="32" max-version="35"/>
+  </dependencies>
+</info>

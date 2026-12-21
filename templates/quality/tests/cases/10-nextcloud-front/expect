@@ -1,0 +1,8 @@
+# App Nextcloud avec front, OCS et Psalm déjà dans vendor-bin
++ ^  ok +Psalm
++ ^  ok +nextcloud/ocp
++ openapi-extractor .* → oui
++ @nextcloud/eslint-config \? → oui
++ Playwright .* → non
+- Psalm \(types
+- nextcloud/ocp dev-stable

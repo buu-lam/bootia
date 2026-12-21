@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Détection de la stack d'un projet PHP, sans dépendre de php (source uniquement).
-# detect_stack <projet>  → affiche "laravel", "symfony", "phalcon" ou rien.
+# detect_stack <projet>  → affiche "nextcloud", "laravel", "symfony", "phalcon" ou rien.
 # lock_version <projet> <paquet> → version installée d'après composer.lock (ex. 6.4.12), ou rien.
 
 lock_version() {
@@ -21,6 +21,23 @@ json_has() {
 # Paquet installé : déclaré dans composer.json ou présent dans composer.lock.
 has_pkg() {
   json_has "$1" "$2" || [[ -n "$(lock_version "$1" "$2")" ]]
+}
+
+# appinfo/info.xml d'une app Nextcloud.
+# nc_tag <projet> <balise>              → contenu de <balise>…</balise> (id, namespace)
+# nc_attr <projet> <balise> <attribut>  → attribut d'une balise de <dependencies> (nextcloud, php)
+nc_tag() {
+  [[ -f "$1/appinfo/info.xml" ]] || return 0
+  sed -n "s:.*<$2>\([^<]*\)</$2>.*:\1:p" "$1/appinfo/info.xml" | head -n 1
+}
+
+nc_attr() {
+  [[ -f "$1/appinfo/info.xml" ]] || return 0
+  grep -o "<$2 [^>]*>" "$1/appinfo/info.xml" | head -n 1 | sed -n "s/.*$3=\"\([^\"]*\)\".*/\1/p"
+}
+
+is_nextcloud_app() {
+  [[ -f "$1/appinfo/info.xml" ]] && grep -q '<nextcloud ' "$1/appinfo/info.xml"
 }
 
 # detect_ui <projet> <stack> → web | nativephp | nativephp-hybrid | nativephp-webview
@@ -47,7 +64,9 @@ detect_ui() {
 
 detect_stack() {
   local d="$1"
-  if [[ -f "$d/artisan" ]] || json_has "$d" laravel/framework; then
+  if is_nextcloud_app "$d"; then
+    echo nextcloud
+  elif [[ -f "$d/artisan" ]] || json_has "$d" laravel/framework; then
     echo laravel
   elif [[ -f "$d/bin/console" ]] || json_has "$d" symfony/framework-bundle; then
     echo symfony
@@ -59,6 +78,13 @@ detect_stack() {
 # Résumé lisible : "Symfony 6.4.12 · Doctrine ORM 2.19 · PHPUnit 9.6"
 describe_stack() {
   local d="$1" st="$2" out="" v p label
+  if [[ "$st" == nextcloud ]]; then
+    v="$(nc_attr "$d" nextcloud min-version)"; p="$(nc_attr "$d" nextcloud max-version)"
+    out="Nextcloud ${v:-?} → ${p:-?} · app $(nc_tag "$d" id)"
+    v="$([[ -f "$d/composer.json" ]] && grep -o '"nextcloud/ocp"[^,}]*' "$d/composer.json" | sed 's/.*: *"\(.*\)"/\1/' || true)"
+    echo "$out${v:+ · OCP $v}"
+    return 0
+  fi
   case "$st" in
     laravel) set -- "laravel/framework:Laravel" "filament/filament:Filament" "livewire/livewire:Livewire" "inertiajs/inertia-laravel:Inertia" "nativephp/mobile:NativePHP Mobile" "nativephp/desktop:NativePHP Desktop" "pestphp/pest:Pest" "phpunit/phpunit:PHPUnit" "laravel/boost:Boost" ;;
     symfony) set -- "symfony/framework-bundle:Symfony" "doctrine/orm:Doctrine ORM" "phpunit/phpunit:PHPUnit" "codeception/codeception:Codeception" "symfony/ai-mate:Mate" ;;

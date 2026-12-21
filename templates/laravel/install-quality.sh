@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installe PHPStan + Larastan, Pint, Pest ou PHPUnit, et Laravel Boost si la version le permet.
+# Installe PHPStan + Larastan, Pint, Pest ou PHPUnit. Laravel Boost : voir install-ai-tool.sh (entrée « ai »).
 # Usage : install-quality.sh [projet]   (défaut : dossier courant)
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -29,18 +29,5 @@ if [[ -d app ]]; then
   write_phpstan_if_missing app
 fi
 
-# Laravel Boost : Laravel 10 et +.
-if [[ -n "$major" && "$major" -ge 10 ]]; then
-  if try_require_dev laravel/boost; then
-    if php artisan boost:install --no-interaction; then
-      log "ok    boost:install (relancer sans --no-interaction pour choisir les agents)"
-    else
-      log "warn  boost:install a échoué, lancer : php artisan boost:install"
-    fi
-  fi
-else
-  log "skip  laravel/boost (Laravel ${major:-?} < 10)"
-fi
-
 log
-log "Fini. Boost peut avoir écrit dans AGENTS.md ou CLAUDE.md : garder son bloc et les règles bootia."
+log "Fini."

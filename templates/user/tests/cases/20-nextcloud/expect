@@ -1,0 +1,6 @@
+# app Nextcloud sans package.json : section et skill installées, sans la référence front
++ AGENTS.md
+= AGENTS.md Nextcloud \(apps\)
++ .claude/skills/nextcloud/SKILL.md
++ .claude/skills/nextcloud/references/tests.md
+- .claude/skills/nextcloud/references/frontend.md
